@@ -2025,6 +2025,21 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
+            body.printing-pledgeform > *:not(#pledgeFormPrintArea) {
+                display: none !important;
+            }
+            body.printing-pledgeform #pledgeFormPrintArea {
+                display: block !important;
+                visibility: visible !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
 
             /* Disciplinary Warning letterhead print isolation */
             body.printing-warning {
@@ -3380,7 +3395,10 @@
                         <span class="text-xs font-bold">الملف الشامل للمتدرب</span>
                     </button>
 
-                                        <!-- Link: Disciplinary Warnings Management -->
+                                                            <!-- Section: Forms (قسم النماذج) -->
+                    <div class="text-[10px] font-black px-3 py-1.5 uppercase tracking-wider sidebar-nav-label pt-3 border-t border-slate-700/50 mt-2">النماذج:</div>
+
+                    <!-- Link: Disciplinary Warnings Management -->
                     <button onclick="switchTab('disciplinaryWarnings')" id="btn-disciplinaryWarnings" class="w-full text-right px-3.5 py-2.5 rounded-xl transition flex items-center justify-between nav-item-inactive cursor-pointer" title="إدارة الإنذارات ونماذج الانضباط التدريبي">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -3397,6 +3415,15 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                         </svg>
                         <span class="text-xs font-bold">نموذج التسجيل</span>
+                    </button>
+
+                    <!-- Link: Trainee Pledge Form -->
+                    <button onclick="openPledgeFormModal()" id="btn-pledgeFormModal" class="w-full text-right px-3.5 py-2.5 rounded-xl transition flex items-center gap-3 nav-item-inactive cursor-pointer" title="نماذج تعهد وإقرار المتدربين">
+                        <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6"/>
+                        </svg>
+                        <span class="text-xs font-bold">نماذج تعهد المتدربين</span>
                     </button>
 
                     <!-- Link 5: Admin Certificates -->
@@ -3928,6 +3955,10 @@
                             <button id="aqRegFormBtn" type="button" onclick="openRegistrationFormModal(document.getElementById('adminQuickTraineeIdInput')?.value);" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-800 text-amber-300 font-black px-4 py-3 rounded-2xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shrink-0 border border-amber-500/40" title="فتح وطباعة نموذج التسجيل الرسمي">
                                 <span>📝</span>
                                 <span>نموذج التسجيل</span>
+                            </button>
+                            <button id="aqPledgeFormBtn" type="button" onclick="openPledgeFormModal(document.getElementById('adminQuickTraineeIdInput')?.value);" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-800 text-amber-300 font-black px-4 py-3 rounded-2xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shrink-0 border border-amber-500/40" title="فتح وطباعة نموذج تعهد وإقرار المتدرب">
+                                <span>✍️</span>
+                                <span>نموذج التعهد</span>
                             </button>
                             <button type="button" onclick="openAdminSearchedTraineeProfile()" class="gold-gradient-bg text-slate-950 hover:brightness-105 font-black px-5 py-3 rounded-2xl text-xs md:text-sm transition flex items-center justify-center gap-2 shadow-md active:scale-95 cursor-pointer shrink-0">
 
@@ -7000,7 +7031,7 @@
 
                     <!-- Quick Contact & Action Buttons -->
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
 
                         <button id="tpModalComprehensiveBtn" type="button" onclick="openComprehensiveTraineePortfolioModal(document.getElementById('tpOriginalId') ? document.getElementById('tpOriginalId').value : (document.getElementById('tpModalIdDisplay') ? document.getElementById('tpModalIdDisplay').innerText : ''));" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black p-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-amber-400" title="الملف الشامل للمتدرب (الاختبارات، السلوك، تقويم الحضور، السلامة، الجدول، وطباعة PDF مع الشعار والختم)">
                             <span>📋</span>
@@ -7009,6 +7040,10 @@
                         <button id="tpModalRegFormBtn" type="button" onclick="openRegistrationFormModal(document.getElementById('tpOriginalId') ? document.getElementById('tpOriginalId').value : (document.getElementById('tpModalIdDisplay') ? document.getElementById('tpModalIdDisplay').innerText : ''));" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-900 text-amber-300 font-black p-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-amber-500/40" title="فتح وطباعة نموذج التسجيل الرسمي">
                             <span>📝</span>
                             <span>نموذج التسجيل</span>
+                        </button>
+                        <button id="tpModalPledgeFormBtn" type="button" onclick="openPledgeFormModal(document.getElementById('tpOriginalId') ? document.getElementById('tpOriginalId').value : (document.getElementById('tpModalIdDisplay') ? document.getElementById('tpModalIdDisplay').innerText : ''));" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-900 text-amber-300 font-black p-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-amber-500/40" title="فتح وطباعة نموذج تعهد وإقرار المتدرب">
+                            <span>✍️</span>
+                            <span>نموذج التعهد</span>
                         </button>
                         <button type="button" id="tpQuickCopyPhoneBtn" onclick="copyModalPhone()" class="bg-white hover:bg-amber-50 text-slate-800 font-bold p-2.5 rounded-xl text-xs transition border border-slate-200 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer">
 
@@ -7530,10 +7565,14 @@
                         <p class="text-xs text-slate-600 dark:text-slate-400 font-bold mt-0.5">إقرار السلامة • استمارة القبول • جدول التدريب • كشف الدرجات • الإنذارات • نماذج الاختبارات • تقويم الحضور (يناير - نوفمبر)</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 self-end sm:self-center">
+                <div class="flex items-center gap-2 self-end sm:self-center flex-wrap">
                     <button type="button" onclick="openRegistrationFormModal(currentCTPTrainee ? currentCTPTrainee.id : '');" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-900 text-amber-300 font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm shrink-0 border border-amber-500/50" title="عرض وطباعة نموذج التسجيل الرسمي">
                         <span>📝</span>
                         <span>نموذج التسجيل</span>
+                    </button>
+                    <button type="button" onclick="openPledgeFormModal(currentCTPTrainee ? currentCTPTrainee.id : '');" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-900 text-amber-300 font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm shrink-0 border border-amber-500/50" title="عرض وطباعة نموذج تعهد وإقرار المتدرب">
+                        <span>✍️</span>
+                        <span>نموذج التعهد</span>
                     </button>
                     <button type="button" onclick="printComprehensiveTraineeDossier()" class="bg-black hover:bg-slate-800 text-white font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm shrink-0 border border-slate-700">
                         <span>🖨️</span>
@@ -19590,9 +19629,13 @@ ${details}
 
         const btnRegistrationFormModal = document.getElementById('btn-registrationFormModal');
 
+        const btnPledgeFormModal = document.getElementById('btn-pledgeFormModal');
+
         const tpModalComprehensiveBtn = document.getElementById('tpModalComprehensiveBtn');
 
         const tpModalRegFormBtn = document.getElementById('tpModalRegFormBtn');
+
+        const tpModalPledgeFormBtn = document.getElementById('tpModalPledgeFormBtn');
 
         const tpModalInstFilesBtn = document.getElementById('tpModalInstFilesBtn');
 
@@ -19600,7 +19643,9 @@ ${details}
 
         const aqRegFormBtn = document.getElementById('aqRegFormBtn');
 
-        [btnCompanyDashboard, btnTraineeDossierModal, btnRegistrationFormModal, tpModalComprehensiveBtn, tpModalRegFormBtn, tpModalInstFilesBtn, aqComprehensiveBtn, aqRegFormBtn].forEach(el => {
+        const aqPledgeFormBtn = document.getElementById('aqPledgeFormBtn');
+
+        [btnCompanyDashboard, btnTraineeDossierModal, btnRegistrationFormModal, btnPledgeFormModal, tpModalComprehensiveBtn, tpModalRegFormBtn, tpModalPledgeFormBtn, tpModalInstFilesBtn, aqComprehensiveBtn, aqRegFormBtn, aqPledgeFormBtn].forEach(el => {
 
             if (!el) return;
 
@@ -19612,7 +19657,7 @@ ${details}
 
         if (!isAdminRole) {
 
-            ['comprehensiveTraineePortfolioModal', 'registrationFormModal', 'batchRegExportModal'].forEach(mId => {
+            ['comprehensiveTraineePortfolioModal', 'registrationFormModal', 'batchRegExportModal', 'pledgeFormModal', 'batchPledgeExportModal'].forEach(mId => {
 
                 const mEl = document.getElementById(mId);
 
@@ -100548,6 +100593,597 @@ function getCTPAdmissionFormData(trainee) {
     // END REGISTRATION FORM SYSTEM
     // ===================================================================
 
+    // ===================================================================
+    // TRAINEE PLEDGE FORMS SYSTEM (نماذج تعهد المتدربين)
+    // ===================================================================
+
+    function getResolvedPledgeTrainee(trainee) {
+        if (!trainee) return { id: '', name: '', company: 'معهد الذهب الأسود للتدريب', group: 'عام' };
+        const cleanId = (typeof cleanNationalId === 'function') 
+            ? cleanNationalId(trainee.id) 
+            : String(trainee.id || '').replace(/\D/g, '');
+        const master = (typeof MASTER_TRAINEE_REGISTRATION_DIRECTORY !== 'undefined') ? MASTER_TRAINEE_REGISTRATION_DIRECTORY[cleanId] : null;
+        const pDir = (typeof phoneDirectory !== 'undefined' && phoneDirectory) ? phoneDirectory : {};
+        const pRec = pDir[cleanId] || pDir[trainee.id] || {};
+
+        const resolvedName = (master && master.name) 
+            ? master.name 
+            : (trainee.name || pRec.name || `متدرب (${cleanId})`);
+
+        let resolvedCompany = trainee.company || (master && master.company) || (pRec && pRec.company) || 'معهد الذهب الأسود للتدريب';
+        let resolvedGroup = trainee.group || (master && master.group) || (pRec && pRec.group) || 'عام';
+
+        return {
+            ...trainee,
+            id: cleanId || trainee.id,
+            name: resolvedName,
+            company: resolvedCompany,
+            group: resolvedGroup,
+            phone: trainee.phone || (master && master.phone) || (pRec && pRec.phone) || ''
+        };
+    }
+
+    function buildPledgeFormHTML(rawTrainee) {
+        const tr = getResolvedPledgeTrainee(rawTrainee);
+
+        return `
+        <div style="background:#fff; font-family: 'Arial', 'Tahoma', sans-serif; direction:rtl; color:#111; width:720px; max-width:100%; margin:0 auto; padding:12px 20px 16px 20px; box-sizing:border-box;">
+
+            <!-- HEADER: Logo on top, Golden arc beneath (مطابق لقالب نماذج التسجيل) -->
+            <div style="background:#fff; padding: 6px 12px 2px 12px;">
+                <div style="text-align:center; margin-bottom:6px;">
+                    <img src="assets/bgti_logo.png" alt="معهد الذهب الأسود للتدريب" style="height:62px; width:auto; object-fit:contain; display:inline-block;">
+                </div>
+                <!-- Golden arc spanning gracefully beneath the logo -->
+                <div style="width:100%; height:18px; overflow:hidden;">
+                    <img src="data:image/png;base64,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" alt="" style="width:100%; height:100%; display:block;">
+                </div>
+            </div>
+
+            <!-- FORM TITLE -->
+            <div style="text-align:center; margin: 10px 10px 12px 10px;">
+                <h2 style="font-size:17px; font-weight:900; color:#111; margin:0; text-decoration:underline; font-family:'Arial', 'Tahoma', sans-serif; direction:rtl; unicode-bidi:isolate;">نموذج تعهد وإقرار متدرب</h2>
+            </div>
+
+            <!-- MAIN WRAPPER (Double Framed: 3.5px double #111) -->
+            <div style="margin: 0 4px 6px 4px;">
+
+                <!-- 1. TRAINEE INFO TABLE (جدول بيانات المتدرب) -->
+                <table style="width:100%; border-collapse:collapse; border:3px double #111; font-size:11.5px; margin-bottom:12px;">
+                    <tr>
+                        <td colspan="4" style="background:#e8e8e8; font-weight:900; font-size:12px; padding:5px 10px; border:1px solid #111; text-align:right;">
+                            بيانات المتدرب
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:6px 10px; border:1px solid #111; color:#333; font-size:11px; font-weight:700; width:22%; background:#fafafa;">الاسم الرباعي:</td>
+                        <td style="padding:6px 10px; border:1px solid #111; font-weight:800; text-align:right; width:28%; color:#000;">${escapeHtml(tr.name || '')}</td>
+                        <td style="padding:6px 10px; border:1px solid #111; color:#333; font-size:11px; font-weight:700; width:24%; background:#fafafa;">رقم الهوية الوطنية / الإقامة:</td>
+                        <td style="padding:6px 10px; border:1px solid #111; font-weight:800; text-align:right; font-family:monospace; font-size:12.5px; letter-spacing:1px; width:26%; color:#000;">${escapeHtml(tr.id || '')}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:6px 10px; border:1px solid #111; color:#333; font-size:11px; font-weight:700; background:#fafafa;">الشركة / الجهة الراعية:</td>
+                        <td style="padding:6px 10px; border:1px solid #111; font-weight:800; text-align:right; color:#000;">${escapeHtml(tr.company || 'معهد الذهب الأسود للتدريب')}</td>
+                        <td style="padding:6px 10px; border:1px solid #111; color:#333; font-size:11px; font-weight:700; background:#fafafa;">المجموعة التدريبية:</td>
+                        <td style="padding:6px 10px; border:1px solid #111; font-weight:800; text-align:right; color:#000;">${escapeHtml(tr.group || '-')}</td>
+                    </tr>
+                </table>
+
+                <!-- 2. PLEDGE TEXT (صندوق نص التعهد والإقرار) -->
+                <div style="border:3px double #111; padding: 12px 14px; background: #fff; margin-bottom: 12px; font-size:11.5px; line-height: 1.8;">
+                    <div style="background:#e8e8e8; font-weight:900; font-size:12px; padding:4px 10px; border:1px solid #111; text-align:right; margin:-12px -14px 10px -14px;">
+                        نص التعهد
+                    </div>
+                    <p style="margin: 0 0 9px 0; text-align: justify; font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.8;">
+                        أقر أنا الموقع أدناه بأنني قد اطلعت وفهمت كافة الأنظمة واللوائح الإدارية المعمول بها في <strong style="font-weight:900; color:#000;">معهد الذهب الأسود للتدريب (BGTI)</strong>، وبشكل خاص ما يتعلق بإجراءات الانسحاب، الاستقالة، وإنهاء العلاقة التعاقدية في منصتي <strong style="font-weight:900; color:#000;">(قوى)</strong> و(التأمينات الاجتماعية).
+                    </p>
+                    <p style="margin: 0 0 7px 0; font-weight: 900; font-size: 12px; color: #0f172a;">
+                        وبناءً عليه، أتعهد بالآتي:
+                    </p>
+                    <ol style="margin: 0; padding-right: 20px; font-size: 11.5px; color: #1e293b; line-height: 1.85; font-weight: 600;">
+                        <li style="margin-bottom: 5px;">الالتزام بالحضور والانضباط طوال فترة البرنامج التدريبي وفق اللوائح المعتمدة.</li>
+                        <li style="margin-bottom: 5px;">عدم الانقطاع عن التدريب أو ترك المعهد دون تقديم طلب رسمي ومسبب لإدارة المعهد، واستكمال كافة الإجراءات الإدارية والنظامية المعتمدة لدى المعهد والجهة الراعية.</li>
+                        <li style="margin-bottom: 5px;">عدم رفع أي طلب استقالة أو إنهاء علاقة تعاقدية عبر منصة (قوى) أو أي منصة أخرى بشكل فردي دون الرجوع المسبق لإدارة المعهد وأخذ الموافقة الرسمية.</li>
+                        <li style="margin-bottom: 5px;">تحملي كامل المسؤولية النظامية والإدارية المترتبة على مخالفتي لأي مما ورد أعلاه، وإخلاء مسؤولية المعهد من أي تبعات ناتجة عن عدم التزامي بالإجراءات المعتمدة.</li>
+                    </ol>
+                    <p style="margin: 9px 0 0 0; text-align: right; font-weight: 900; font-size: 12px; color: #000;">
+                        وهذا إقرار وتعهد مني بذلك،،،
+                    </p>
+                </div>
+
+                <!-- 3. SIGNATURES AND STAMP TABLE (قسم التوقيع والختم) -->
+                <table style="width:100%; border-collapse:collapse; border:3px double #111; font-size:11.5px; margin-bottom: 8px;">
+                    <tr>
+                        <td style="width:50%; background:#f5f5f5; font-weight:900; font-size:11.5px; padding:4px 10px; border:1px solid #111; text-align:center;">
+                            إقرار وتوقيع المتدرب
+                        </td>
+                        <td style="width:50%; background:#f5f5f5; font-weight:900; font-size:11.5px; padding:4px 10px; border:1px solid #111; text-align:center;">
+                            اعتماد وختم إدارة المعهد
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- Trainee Signature Block -->
+                        <td style="padding:10px 14px; border:1px solid #111; vertical-align:top; line-height:2.3;">
+                            <div style="font-size:11.5px; font-weight:700;">
+                                <span style="color:#475569;">اسم المتدرب:</span> 
+                                <strong style="color:#000; font-weight:900; margin-right:4px;">${escapeHtml(tr.name || '')}</strong>
+                            </div>
+                            <div style="font-size:11.5px; font-weight:700;">
+                                <span style="color:#475569;">التوقيع:</span> 
+                                <span style="color:#64748b; font-family:monospace; margin-right:4px;">........................................</span>
+                            </div>
+                            <div style="font-size:11.5px; font-weight:700;">
+                                <span style="color:#475569;">التاريخ:</span> 
+                                <span style="direction:ltr; display:inline-block; font-family:monospace; font-size:12px; font-weight:700; color:#333; margin-right:4px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 2026م</span>
+                            </div>
+                        </td>
+                        <!-- Institute Stamp Block -->
+                        <td style="padding:6px 14px; border:1px solid #111; text-align:center; vertical-align:middle; position:relative;">
+                            <div style="font-size:11.5px; font-weight:900; color:#0f172a; margin-bottom:2px;">مسؤول شؤون المتدربين</div>
+                            <div style="font-size:11px; font-weight:800; color:#1e293b;">علي آل عباس</div>
+                            <div style="position:relative; width:190px; height:80px; margin:2px auto 0 auto; display:flex; align-items:center; justify-content:center;">
+                                <img src="assets/ali_alabbas_sig.png" alt="توقيع علي آل عباس" style="position:absolute; width:115px; z-index:2; top:6px; left:10px; transform:rotate(-3deg);">
+                                <img src="assets/bgti_stamp.png" alt="ختم المعهد" style="position:absolute; width:92px; z-index:1; top:2px; right:12px; opacity:0.94;">
+                            </div>
+                            <div style="font-size:10px; font-weight:800; color:#475569; margin-top:1px;">*(ختم واعتماد إدارة المعهد)*</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- 4. FOOTER STRIP (مطابق لقالب نماذج التسجيل والتقارير) -->
+                <div style="border-top:1px solid #e2e8f0; margin-top:8px; padding-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px; line-height:1.5; font-weight:700; color:#475569; font-family:sans-serif;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span>info@blackgold.edu.sa</span>
+                        <span style="display:inline-block; width:7px; height:7px; background:#C69524; border-radius:2px;"></span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span>معهد الذهب الأسود للتدريب - الدمام - فرع 3</span>
+                        <span style="display:inline-block; width:7px; height:7px; background:#C69524; border-radius:2px;"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>`;
+    }
+
+    function renderPledgeForm(trainee) {
+        window.currentPledgeTrainee = trainee;
+        const formHTML = buildPledgeFormHTML(trainee);
+        const container = document.getElementById('pledgeFormContent');
+        if (container) container.innerHTML = formHTML;
+    }
+
+    function getPledgeTraineesPool() {
+        let pool = (typeof getUnifiedTraineesPool === 'function')
+            ? getUnifiedTraineesPool()
+            : ((typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0) ? trainees : []);
+        if (pool.length === 0) {
+            try {
+                const stored = JSON.parse(localStorage.getItem('sys_trainees_v9') || localStorage.getItem('trainees') || '[]');
+                if (Array.isArray(stored) && stored.length > 0) pool = stored;
+            } catch(e) {}
+        }
+        if (pool.length === 0 && typeof SAMPLE_TRAINEES !== 'undefined' && Array.isArray(SAMPLE_TRAINEES)) {
+            pool = SAMPLE_TRAINEES;
+        }
+        return pool;
+    }
+
+    function openPledgeFormModal(traineeIdOrName = null) {
+        if (!requireAdminOrSuperAdmin('نماذج تعهد المتدربين')) return;
+        const pool = getPledgeTraineesPool();
+
+        let selected = null;
+        if (traineeIdOrName) {
+            const s = String(traineeIdOrName).trim().toLowerCase();
+            const cleanS = (typeof cleanNationalId === 'function') ? cleanNationalId(s) : s.replace(/\D/g, '');
+            selected = pool.find(t => 
+                String(t.id).trim() === s || 
+                String(t.name).toLowerCase().includes(s) ||
+                (typeof cleanNationalId === 'function' && cleanNationalId(t.id) === s) ||
+                (cleanS && (typeof cleanNationalId === 'function' ? cleanNationalId(t.id) === cleanS : String(t.id).replace(/\D/g, '') === cleanS))
+            );
+        }
+        if (!selected && typeof currentCTPTrainee !== 'undefined' && currentCTPTrainee) {
+            selected = currentCTPTrainee;
+        }
+        if (!selected) {
+            const tpId = document.getElementById('tpOriginalId')?.value || document.getElementById('tpInputId')?.value;
+            if (tpId) {
+                selected = pool.find(t => String(t.id).trim() === String(tpId).trim());
+            }
+        }
+        if (!selected && pool.length > 0) selected = pool[0];
+
+        if (!selected) return showToast('يرجى تحديد متدرب أولاً لعرض نموذج التعهد', 'error');
+
+        // Populate dropdown selector
+        const selEl = document.getElementById('pledgeTraineeSelect');
+        if (selEl) {
+            selEl.innerHTML = '';
+            pool.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = `${t.name || t.id} (${t.group || 'عام'} - ${t.company || 'معهد الذهب الأسود'})`;
+                if (String(t.id).trim() === String(selected.id).trim()) opt.selected = true;
+                selEl.appendChild(opt);
+            });
+        }
+
+        renderPledgeForm(selected);
+
+        const modal = document.getElementById('pledgeFormModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function switchPledgePreviewTrainee(traineeId) {
+        const pool = getPledgeTraineesPool();
+        const cleanS = (typeof cleanNationalId === 'function') ? cleanNationalId(traineeId) : String(traineeId).replace(/\D/g, '');
+        const found = pool.find(t => String(t.id).trim() === String(traineeId).trim() || ((typeof cleanNationalId === 'function') ? cleanNationalId(t.id) : String(t.id).replace(/\D/g, '')) === cleanS);
+        if (found) {
+            renderPledgeForm(found);
+        }
+    }
+
+    function closePledgeFormModal() {
+        const modal = document.getElementById('pledgeFormModal');
+        if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('printing-pledgeform');
+    }
+
+    async function downloadPledgeFormPDF(trainee = null) {
+        if (!requireAdminOrSuperAdmin('نماذج تعهد المتدربين')) return;
+        const target = trainee || window.currentPledgeTrainee || ((typeof currentCTPTrainee !== 'undefined' && currentCTPTrainee) ? currentCTPTrainee : null);
+        if (!target) return showToast('يرجى تحديد متدرب أولاً', 'error');
+
+        const resolved = getResolvedPledgeTrainee(target);
+        let printArea = document.getElementById('pledgeFormPrintArea');
+        if (!printArea) {
+            printArea = document.createElement('div');
+            printArea.id = 'pledgeFormPrintArea';
+            document.body.appendChild(printArea);
+        }
+
+        showToast('جاري إعداد وتحميل نموذج تعهد المتدرب (PDF)...', 'info');
+
+        const prevScrollX = window.scrollX;
+        const prevScrollY = window.scrollY;
+        window.scrollTo(0, 0);
+
+        document.body.prepend(printArea);
+        printArea.className = '';
+        printArea.style.cssText = 'position:relative; width:730px; margin:0; padding:6px; background:#ffffff; direction:rtl; z-index:320; display:block; visibility:visible;';
+        printArea.innerHTML = buildPledgeFormHTML(resolved);
+
+        const imgs = printArea.querySelectorAll('img');
+        await Promise.all(Array.from(imgs).map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 150); })));
+        await new Promise(r => setTimeout(r, 40));
+
+        const cleanId = resolved.id || 'trainee';
+        const safeName = sanitizeZipPathPart(resolved.name || '', 'متدرب');
+        const filename = `تعهد_${cleanId}_${safeName}.pdf`;
+
+        if (typeof html2pdf !== 'undefined') {
+            const opt = {
+                margin: [4, 4, 4, 4],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#FFFFFF'
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                await html2pdf().set(opt).from(printArea).save();
+                showToast(`✅ تم تحميل نموذج التعهد بنجاح: ${filename}`, 'success');
+            } catch (err) {
+                console.error('html2pdf pledge download error:', err);
+                showToast('حدث خطأ أثناء تحميل الـ PDF: ' + err.message, 'error');
+            } finally {
+                printArea.className = 'hidden';
+                printArea.style.cssText = '';
+                printArea.innerHTML = '';
+                document.body.appendChild(printArea);
+                window.scrollTo(prevScrollX, prevScrollY);
+            }
+        } else {
+            window.print();
+        }
+    }
+
+    function printPledgeForm() {
+        if (!requireAdminOrSuperAdmin('نماذج تعهد المتدربين')) return;
+        const target = window.currentPledgeTrainee || ((typeof currentCTPTrainee !== 'undefined' && currentCTPTrainee) ? currentCTPTrainee : null);
+        if (!target) return showToast('يرجى تحديد متدرب أولاً', 'error');
+
+        const resolved = getResolvedPledgeTrainee(target);
+        const formHTML = buildPledgeFormHTML(resolved);
+        const printArea = document.getElementById('pledgeFormPrintArea');
+        if (printArea) {
+            printArea.innerHTML = formHTML;
+            printArea.classList.remove('hidden');
+        }
+
+        document.body.classList.add('printing-pledgeform');
+
+        window.onafterprint = () => {
+            document.body.classList.remove('printing-pledgeform');
+            if (printArea) printArea.classList.add('hidden');
+        };
+
+        setTimeout(() => window.print(), 300);
+    }
+
+    function openBatchPledgeExportModal() {
+        if (!requireAdminOrSuperAdmin('نماذج تعهد المتدربين')) return;
+        const selEl = document.getElementById('batchPledgeExportCompanySelect');
+        const pool = getPledgeTraineesPool();
+
+        if (selEl) {
+            selEl.innerHTML = '<option value="all">كافة المتدربين الحاليين (الجميع)</option>';
+            
+            // Collect unique companies
+            const companies = Array.from(new Set(pool.map(t => String(t.company || '').trim()).filter(Boolean))).sort();
+            if (companies.length > 0) {
+                const ogComp = document.createElement('option');
+                ogComp.disabled = true;
+                ogComp.textContent = '── الشركات والجهات الراعية ──';
+                selEl.appendChild(ogComp);
+                companies.forEach(c => {
+                    const cnt = pool.filter(t => String(t.company || '').trim() === c).length;
+                    const opt = document.createElement('option');
+                    opt.value = 'company:' + c;
+                    opt.textContent = `شركة: ${c} (${cnt} متدرب)`;
+                    selEl.appendChild(opt);
+                });
+            }
+
+            // Collect unique groups
+            const groups = Array.from(new Set(pool.map(t => String(t.group || '').trim()).filter(Boolean))).sort();
+            if (groups.length > 0) {
+                const ogGrp = document.createElement('option');
+                ogGrp.disabled = true;
+                ogGrp.textContent = '── المجموعات التدريبية ──';
+                selEl.appendChild(ogGrp);
+                groups.forEach(g => {
+                    const cnt = pool.filter(t => String(t.group || '').trim() === g).length;
+                    const opt = document.createElement('option');
+                    opt.value = 'group:' + g;
+                    opt.textContent = `مجموعة: ${g} (${cnt} متدرب)`;
+                    selEl.appendChild(opt);
+                });
+            }
+        }
+
+        const modal = document.getElementById('batchPledgeExportModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            updateBatchPledgeExportCount();
+        }
+    }
+
+    function closeBatchPledgeExportModal() {
+        const modal = document.getElementById('batchPledgeExportModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function updateBatchPledgeExportCount() {
+        const selEl = document.getElementById('batchPledgeExportCompanySelect');
+        const summaryEl = document.getElementById('batchPledgeExportSelectedSummary');
+        const pool = getPledgeTraineesPool();
+        const selVal = selEl ? selEl.value : 'all';
+
+        let count = 0;
+        let companiesCount = 0;
+        let groupsCount = 0;
+
+        let filtered = [];
+        if (selVal === 'all') {
+            filtered = pool;
+        } else if (selVal.startsWith('company:')) {
+            const comp = selVal.slice(8);
+            filtered = pool.filter(t => String(t.company || '').trim() === comp);
+        } else if (selVal.startsWith('group:')) {
+            const grp = selVal.slice(6);
+            filtered = pool.filter(t => String(t.group || '').trim() === grp);
+        } else {
+            filtered = pool.filter(t => String(t.company || '').toLowerCase().includes(selVal.toLowerCase()));
+        }
+
+        count = filtered.length;
+        companiesCount = new Set(filtered.map(t => String(t.company || 'غير محدد').trim())).size;
+        groupsCount = new Set(filtered.map(t => String(t.group || 'عام').trim())).size;
+
+        if (summaryEl) {
+            summaryEl.innerHTML = `📊 سيتم تصدير: <b>${count}</b> متدرباً موزعين على <b>${companiesCount}</b> شركة و<b>${groupsCount}</b> مجموعة تدريبية داخل ملف الـ ZIP.`;
+        }
+    }
+
+    async function startBatchPledgeExport() {
+        if (!requireAdminOrSuperAdmin('تصدير نماذج التعهد')) return;
+        if (typeof JSZip === 'undefined') return showToast('مكتبة JSZip غير متوفرة', 'error');
+        if (typeof html2pdf === 'undefined') return showToast('مكتبة html2pdf غير متوفرة', 'error');
+
+        const selEl = document.getElementById('batchPledgeExportCompanySelect');
+        const selVal = selEl ? selEl.value : 'all';
+        const pool = getPledgeTraineesPool();
+
+        let targetList = [];
+        if (selVal === 'all') {
+            targetList = [...pool];
+        } else if (selVal.startsWith('company:')) {
+            const comp = selVal.slice(8);
+            targetList = pool.filter(t => String(t.company || '').trim() === comp);
+        } else if (selVal.startsWith('group:')) {
+            const grp = selVal.slice(6);
+            targetList = pool.filter(t => String(t.group || '').trim() === grp);
+        } else {
+            targetList = pool.filter(t => String(t.company || '').toLowerCase().includes(selVal.toLowerCase()));
+        }
+
+        if (targetList.length === 0) {
+            return showToast('لا يوجد متدربون مطابقون للخيارات المحددة', 'warning');
+        }
+
+        // Sort by company, then group, then name
+        targetList.sort((a, b) => {
+            const compA = String(a.company || '');
+            const compB = String(b.company || '');
+            const cComp = compA.localeCompare(compB, 'ar');
+            if (cComp !== 0) return cComp;
+
+            const grpA = String(a.group || '');
+            const grpB = String(b.group || '');
+            const cGrp = grpA.localeCompare(grpB, 'ar');
+            if (cGrp !== 0) return cGrp;
+
+            const nameA = String(a.name || '');
+            const nameB = String(b.name || '');
+            return nameA.localeCompare(nameB, 'ar');
+        });
+
+        const total = targetList.length;
+        const progContainer = document.getElementById('batchPledgeProgressContainer');
+        const statusText = document.getElementById('batchPledgeStatusText');
+        const percentText = document.getElementById('batchPledgePercentText');
+        const progBar = document.getElementById('batchPledgeProgressBar');
+        const startBtn = document.getElementById('startBatchPledgeExportBtn');
+
+        if (progContainer) progContainer.classList.remove('hidden');
+        if (startBtn) {
+            startBtn.disabled = true;
+            startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        const zip = new JSZip();
+        let printArea = document.getElementById('pledgeFormPrintArea');
+        if (!printArea) {
+            printArea = document.createElement('div');
+            printArea.id = 'pledgeFormPrintArea';
+            document.body.appendChild(printArea);
+        }
+
+        const prevScrollX = window.scrollX;
+        const prevScrollY = window.scrollY;
+        window.scrollTo(0, 0);
+
+        document.body.prepend(printArea);
+        printArea.className = '';
+        printArea.style.cssText = 'position:relative; width:730px; margin:0; padding:6px; background:#ffffff; direction:rtl; z-index:320; display:block; visibility:visible;';
+
+        try {
+            for (let i = 0; i < total; i++) {
+                const tr = targetList[i];
+                const resolved = getResolvedPledgeTrainee(tr);
+                const cleanId = resolved.id || ('trainee_' + (i + 1));
+                const safeName = sanitizeZipPathPart(resolved.name || '', 'متدرب');
+                const fileName = `${cleanId}_${safeName}.pdf`;
+
+                // Folder structure requested:
+                // Main folder: Company (الشركة)
+                // Subfolder: Group (المجموعة)
+                // File: Trainee PDF
+                const rawComp = resolved.company || 'شركة غير محددة';
+                const rawGrp = resolved.group || 'عام';
+                const companyFolder = sanitizeZipPathPart(rawComp.startsWith('شركة') ? rawComp : ('شركة_' + rawComp), 'الشركة');
+                const groupFolder = sanitizeZipPathPart(rawGrp.startsWith('مجموعة') ? rawGrp : ('مجموعة_' + rawGrp), 'المجموعة');
+
+                printArea.innerHTML = buildPledgeFormHTML(resolved);
+
+                const imgs = printArea.querySelectorAll('img');
+                await Promise.all(Array.from(imgs).map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 120); })));
+
+                const cur = i + 1;
+                const pct = Math.round((cur / total) * 90);
+                if (statusText) statusText.textContent = `جاري إنشاء تعهد: ${resolved.name || cleanId} (${rawComp} / ${rawGrp}) [${cur} من ${total}]`;
+                if (percentText) percentText.textContent = `${pct}%`;
+                if (progBar) progBar.style.width = `${pct}%`;
+
+                window.scrollTo(0, 0);
+                await new Promise(r => setTimeout(r, 20));
+
+                const opt = {
+                    margin: [4, 4, 4, 4],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF'
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                const pdfBlob = await html2pdf().set(opt).from(printArea).output('blob');
+                
+                // Add to ZIP with exact hierarchy: Company / Group / Trainee.pdf
+                zip.file(`${companyFolder}/${groupFolder}/${fileName}`, pdfBlob);
+            }
+
+            if (statusText) statusText.textContent = 'جاري ضغط وحزم ملفات الـ PDF داخل ملف الـ ZIP...';
+            if (progBar) progBar.style.width = '94%';
+
+            const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+                const zPct = 90 + Math.round((metadata.percent / 100) * 10);
+                if (percentText) percentText.textContent = `${Math.min(100, zPct)}%`;
+                if (progBar) progBar.style.width = `${Math.min(100, zPct)}%`;
+            });
+
+            const safeLabel = sanitizeZipPathPart(selVal.replace(/^company:|^group:/, ''), 'الكل');
+            const zipName = `نماذج_تعهد_المتدربين_${safeLabel}_${new Date().toISOString().slice(0, 10)}.zip`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(zipBlob);
+            a.download = zipName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showToast(`✅ تم إنشاء وتنزيل ملف الـ ZIP بنجاح! (${total} نموذج تعهد منظم بالشركات والمجموعات)`, 'success');
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 60 });
+
+            setTimeout(() => {
+                closeBatchPledgeExportModal();
+                if (progContainer) progContainer.classList.add('hidden');
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }, 1200);
+
+        } catch (err) {
+            console.error('Batch Pledge Export Error:', err);
+            showToast('حدث خطأ أثناء تصدير نماذج التعهد: ' + (err.message || err), 'error');
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        } finally {
+            printArea.className = 'hidden';
+            printArea.style.cssText = '';
+            printArea.innerHTML = '';
+            document.body.appendChild(printArea);
+            window.scrollTo(prevScrollX, prevScrollY);
+        }
+    }
+
+    // Expose pledge form API globally
+    window.getResolvedPledgeTrainee = getResolvedPledgeTrainee;
+    window.buildPledgeFormHTML = buildPledgeFormHTML;
+    window.renderPledgeForm = renderPledgeForm;
+    window.getPledgeTraineesPool = getPledgeTraineesPool;
+    window.openPledgeFormModal = openPledgeFormModal;
+    window.switchPledgePreviewTrainee = switchPledgePreviewTrainee;
+    window.closePledgeFormModal = closePledgeFormModal;
+    window.downloadPledgeFormPDF = downloadPledgeFormPDF;
+    window.printPledgeForm = printPledgeForm;
+    window.openBatchPledgeExportModal = openBatchPledgeExportModal;
+    window.closeBatchPledgeExportModal = closeBatchPledgeExportModal;
+    window.updateBatchPledgeExportCount = updateBatchPledgeExportCount;
+    window.startBatchPledgeExport = startBatchPledgeExport;
+
 </script>
 
     <!-- ==================== Company Contract Edit Modal ==================== -->
@@ -101018,6 +101654,119 @@ function getCTPAdmissionFormData(trainee) {
     <!-- Registration Form Print Area -->
     <div id="registrationFormPrintArea" class="hidden" style="direction: rtl; font-family: 'Arial', 'Tahoma', sans-serif;">
         <!-- Filled dynamically before printing -->
+    </div>
+
+    <!-- ==================== TRAINEE PLEDGE FORM MODAL ==================== -->
+    <div id="pledgeFormModal" class="fixed inset-0 z-[300] flex items-center justify-center p-3 sm:p-5 hidden no-print" style="background:rgba(0,0,0,0.78);backdrop-filter:blur(5px);" dir="rtl">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto border border-slate-300 flex flex-col">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 sticky top-0 bg-white z-10 rounded-t-3xl shadow-xs">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/30 flex items-center justify-center text-xl font-black">✍️</span>
+                    <div>
+                        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                            <span>نموذج تعهد وإقرار متدرب</span>
+                            <span class="text-[10px] bg-amber-100 text-amber-800 font-black px-2 py-0.5 rounded-full border border-amber-300">معتمد ورسمي</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">معهد الذهب الأسود للتدريب • التعهد الإداري للانسحاب والاستقالة (قوى والتأمينات)</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Trainee selector dropdown -->
+                    <div class="flex items-center gap-1.5">
+                        <label for="pledgeTraineeSelect" class="text-xs font-bold text-slate-600 hidden sm:inline">المتدرب:</label>
+                        <select id="pledgeTraineeSelect" onchange="switchPledgePreviewTrainee(this.value)" class="text-xs font-bold p-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 max-w-[210px] truncate focus:ring-2 focus:ring-amber-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="printPledgeForm()" class="flex items-center gap-1.5 bg-[#1a1a1a] hover:bg-black text-white font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm border border-slate-700">
+                        <span>🖨️</span>
+                        <span>طباعة</span>
+                    </button>
+                    <button type="button" onclick="downloadPledgeFormPDF()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm">
+                        <span>📄</span>
+                        <span>تحميل PDF</span>
+                    </button>
+                    <button type="button" onclick="openBatchPledgeExportModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-black px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm">
+                        <span>📦</span>
+                        <span>تصدير ZIP للجميع</span>
+                    </button>
+                    <button type="button" onclick="closePledgeFormModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer transition text-slate-700 font-bold text-base">✕</button>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div id="pledgeFormContent" class="p-3 sm:p-6 bg-slate-100/60 overflow-x-auto flex justify-center">
+                <!-- Filled dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BATCH TRAINEE PLEDGE FORMS EXPORT MODAL (ZIP) ==================== -->
+    <div id="batchPledgeExportModal" class="fixed inset-0 z-[350] flex items-center justify-center p-4 hidden no-print" style="background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);" dir="rtl">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div class="p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white flex items-center justify-between border-b border-amber-500/30">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📦</span>
+                    <div>
+                        <h3 class="text-base font-black">تحميل نماذج التعهد كملف مضغوط (ZIP)</h3>
+                        <p class="text-[11px] text-amber-200/80">منظمة بهيكلية المجلدات: الشركة ← المجموعة ← ملفات المتدربين (PDF)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBatchPledgeExportModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-xs font-black text-slate-700 dark:text-slate-300 mb-2">اختر نطاق تصدير نماذج التعهد:</label>
+                    <select id="batchPledgeExportCompanySelect" onchange="updateBatchPledgeExportCount()" class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm focus:ring-2 focus:ring-amber-500">
+                        <option value="all">كافة المتدربين الحاليين (الجميع)</option>
+                    </select>
+                    <div id="batchPledgeExportSelectedSummary" class="mt-2 text-xs font-black text-amber-700 dark:text-amber-400"></div>
+                </div>
+
+                <div class="p-4 bg-amber-50 dark:bg-amber-950/40 rounded-2xl border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                    <div class="font-black flex items-center gap-2">
+                        <span>📁</span>
+                        <span>هيكلية المجلدات في ملف الـ ZIP:</span>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-700 dark:text-slate-300 pr-2">
+                        <li><b>المجلد الرئيسي:</b> باسم <b>الشركة</b> (مثال: <code class="font-mono bg-white dark:bg-slate-800 px-1 py-0.5 rounded border text-amber-700 dark:text-amber-300">شركة_أمانة/</code>).</li>
+                        <li><b>المجلد الفرعي:</b> باسم <b>المجموعة</b> (مثال: <code class="font-mono bg-white dark:bg-slate-800 px-1 py-0.5 rounded border text-amber-700 dark:text-amber-300">مجموعة_امانة_1/</code>).</li>
+                        <li><b>الملفات بداخل كل مجموعة:</b> ملف <b>PDF</b> مستقل لكل متدرب باسمه ورقم هويته مع سحب بياناته آلياً.</li>
+                        <li><b>نص التعهد الرسمي:</b> متضمن لكافة البنود الأربعة، الترويسة والشعار، وتوقيع وختم المعهد المعتمد.</li>
+                    </ul>
+                </div>
+
+                <!-- Progress container -->
+                <div id="batchPledgeProgressContainer" class="hidden space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <span id="batchPledgeStatusText">جاري التجهيز...</span>
+                        <span id="batchPledgePercentText" class="font-mono font-black text-amber-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3 overflow-hidden">
+                        <div id="batchPledgeProgressBar" class="bg-gradient-to-r from-amber-500 to-amber-600 h-3 rounded-full transition-all duration-200" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button id="startBatchPledgeExportBtn" type="button" onclick="startBatchPledgeExport()" class="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-black text-sm shadow-lg shadow-amber-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>⚡</span>
+                        <span>بدء إنشاء وتنزيل ملف الـ ZIP المنظم الآن</span>
+                    </button>
+                    <button type="button" onclick="closeBatchPledgeExportModal()" class="py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm transition cursor-pointer">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trainee Pledge Form Dedicated Print Area -->
+    <div id="pledgeFormPrintArea" class="hidden" style="direction: rtl; font-family: 'Arial', 'Tahoma', sans-serif;">
+        <!-- Filled dynamically before printing/exporting -->
     </div>
 
     <!-- ==================== DEDICATED PRINTABLE TRAINEE DOSSIER (للطباعة A4 الرسمية - كل قسم في ورقة مستقلة) ==================== -->
