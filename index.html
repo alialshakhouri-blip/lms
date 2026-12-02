@@ -12032,17 +12032,27 @@ ${details}
             const resText = await res.text();
             let resJson = null;
             try { resJson = JSON.parse(resText); } catch (e) {}
-            if (!res.ok || (resJson && resJson.error)) {
-                throw new Error((resJson && resJson.error) ? resJson.error : `HTTP ${res.status}`);
+            if (!res.ok || (resJson && (resJson.error || resJson.status === 'error'))) {
+                throw new Error((resJson && (resJson.message || resJson.error)) ? (resJson.message || resJson.error) : `HTTP ${res.status}`);
             }
 
-            console.log(`✅ [GAS sync_batch] Sent ${records.length} present records (${todayDate} ${nowTime}).`, resJson || resText);
+            if (resJson && resJson.noContentOutput) {
+                const warnMsg = '⚠️ وصل الطلب لـ Google Apps Script لكن النسخة المنشورة حالياً لم ترجع مخرجات JSON — افتح Apps Script ← Deploy ← Manage deployments ← Edit ← New version';
+                console.warn('⚠️ [GAS sync_batch] noContentOutput:', resJson);
+                if (statusEl) statusEl.textContent = warnMsg;
+                if (showFeedback && typeof showToast === 'function') showToast(warnMsg, 'error');
+                await fetchAbsenceViolationAlerts(true, true);
+                return false;
+            }
+
+            const syncedCount = (resJson && typeof resJson.count === 'number') ? resJson.count : records.length;
+            console.log(`✅ [GAS sync_batch] Synced ${syncedCount} present records (${todayDate} ${nowTime}).`, resJson || resText);
             if (statusEl) {
-                statusEl.textContent = `✅ تم إرسال ${records.length} متدرب حاضر إلى Google Sheet (${nowTime})`;
+                statusEl.textContent = `✅ تم تسجيل ${syncedCount} متدرب حاضر في سجل_التحضير (${nowTime})`;
             }
             if (typeof renderAvaSystemSummary === 'function') renderAvaSystemSummary();
             if (showFeedback && typeof showToast === 'function') {
-                showToast(`📤 تم إرسال ${records.length} متدرب حاضر إلى Google Sheet وتحديث الإنذارات`, 'success');
+                showToast(`📤 تم تسجيل ${syncedCount} متدرب حاضر في سجل_التحضير وتحديث الإنذارات`, 'success');
             }
 
             // تحديث جدول إدارة إنذارات الغياب والمخالفات تلقائياً بعد نجاح المزامنة
@@ -12079,12 +12089,20 @@ ${details}
             const resText = await res.text();
             let resJson = null;
             try { resJson = JSON.parse(resText); } catch (e) {}
-            if (!res.ok || (resJson && resJson.error)) {
-                throw new Error((resJson && resJson.error) ? resJson.error : `HTTP ${res.status}`);
+            if (!res.ok || (resJson && (resJson.error || resJson.status === 'error'))) {
+                throw new Error((resJson && (resJson.message || resJson.error)) ? (resJson.message || resJson.error) : `HTTP ${res.status}`);
             }
 
+            if (resJson && resJson.noContentOutput) {
+                const warnMsg = '⚠️ تعذر تنفيذ الإرسال في Google Apps Script لأن النسخة المنشورة حالياً لم ترجع مخرجات JSON — انشر New version في Apps Script';
+                if (sendAllBtn) sendAllBtn.disabled = false;
+                if (typeof showToast === 'function') showToast(warnMsg, 'error');
+                return;
+            }
+
+            const sentCount = (resJson && typeof resJson.count === 'number') ? resJson.count : targets.length;
             if (typeof showToast === 'function') {
-                showToast(`✅ تم إرسال الإنذارات (${targets.length}) بنجاح، جاري تحديث الجدول...`, 'success');
+                showToast(`✅ تم إرسال الإنذارات (${sentCount}) بنجاح، جاري تحديث الجدول...`, 'success');
             }
             await fetchAbsenceViolationAlerts(true, true);
         } catch (err) {
