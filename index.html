@@ -11522,7 +11522,7 @@ ${details}
         try {
             await fetch(GAS_ALERTS_WEBHOOK_URL, {
                 method: 'POST',
-                mode: 'no-cors',
+                redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action: 'attend', email: traineeEmail })
             });
@@ -11736,6 +11736,60 @@ ${details}
         }).join('');
     }
 
+    async function syncPresentTraineesBatchToGas(traineeList = null) {
+        try {
+            const list = Array.isArray(traineeList) ? traineeList : (typeof trainees !== 'undefined' && Array.isArray(trainees) ? trainees : []);
+            const todayIdx = (typeof getInitialDayIndex === 'function')
+                ? getInitialDayIndex()
+                : ((typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0);
+
+            const now = new Date();
+            const todayDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const seenEmails = new Set();
+            const records = [];
+            list.forEach(t => {
+                if (!t) return;
+                const dayChecks = t.weeklyAttendance ? t.weeklyAttendance[todayIdx] : [false, false, false, false];
+                const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent' };
+                if (st.type !== 'present') return;
+                const email = resolveTraineeEmailForGas(t);
+                if (!email) return;
+                const key = email.toLowerCase();
+                if (seenEmails.has(key)) return;
+                seenEmails.add(key);
+                records.push({
+                    email: email,
+                    date: todayDate,
+                    time: nowTime
+                });
+            });
+
+            const res = await fetch(GAS_ALERTS_WEBHOOK_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'sync_batch',
+                    records: records
+                })
+            });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            console.log(`✅ [GAS sync_batch] Sent ${records.length} present records (${todayDate} ${nowTime}).`);
+
+            // تحديث جدول إدارة إنذارات الغياب والمخالفات تلقائياً بعد نجاح المزامنة
+            await fetchAbsenceViolationAlerts(true);
+            return true;
+        } catch (err) {
+            console.warn('syncPresentTraineesBatchToGas warning:', err);
+            return false;
+        }
+    }
+    window.syncPresentTraineesBatchToGas = syncPresentTraineesBatchToGas;
+
     async function postAlertsToGas(targets) {
         if (!Array.isArray(targets) || targets.length === 0) return;
         const sendAllBtn = document.getElementById('avaSendAllBtn');
@@ -11745,24 +11799,25 @@ ${details}
         }
 
         try {
-            await fetch(GAS_ALERTS_WEBHOOK_URL, {
+            const res = await fetch(GAS_ALERTS_WEBHOOK_URL, {
                 method: 'POST',
-                mode: 'no-cors',
+                redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action: 'send_alerts', targets })
             });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
 
             if (typeof showToast === 'function') {
-                showToast(`✅ تم إرسال طلب التنبيه لـ (${targets.length})، جاري تأكيد الحالة بعد ثانيتين...`, 'success');
+                showToast(`✅ تم إرسال الإنذارات (${targets.length}) بنجاح، جاري تحديث الجدول...`, 'success');
             }
-            setTimeout(() => {
-                fetchAbsenceViolationAlerts(true);
-            }, 2000);
+            await fetchAbsenceViolationAlerts(true);
         } catch (err) {
             console.error('postAlertsToGas error:', err);
             if (sendAllBtn) sendAllBtn.disabled = false;
             if (typeof showToast === 'function') {
-                showToast('حدث خطأ أثناء إرسال الإنذارات', 'error');
+                showToast('حدث خطأ أثناء إرسال الإنذارات: ' + (err.message || ''), 'error');
             }
         }
     }
@@ -20781,6 +20836,10 @@ ${details}
 
             }
 
+            if (typeof syncPresentTraineesBatchToGas === 'function') {
+                syncPresentTraineesBatchToGas(trainees).catch(() => {});
+            }
+
         } catch(e) {
 
             console.error(e);
@@ -21034,6 +21093,10 @@ ${details}
             updateTrainerSyncButtonCooldownUI();
 
             showToast(`✅ تم تحديث كشف التحضير واحتساب نسب الحضور بنجاح! تم استيراد ${trainees.length} متدرب. (المزامنة القادمة بعد 10 دقائق)`, 'success');
+
+            if (typeof syncPresentTraineesBatchToGas === 'function') {
+                syncPresentTraineesBatchToGas(trainees).catch(() => {});
+            }
 
         } catch (err) {
 
