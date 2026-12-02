@@ -1738,6 +1738,16 @@
                         </div>
                         <span id="navWarningsBadge" class="hidden text-[10px] bg-rose-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs" title="تنبيهات الإنذارات النشطة">0</span>
                     </button>
+                    <!-- Link: Absence & Violations Alerts (إدارة إنذارات الغياب والمخالفات) -->
+                    <button onclick="switchTab('absenceViolationAlerts')" id="btn-absenceViolationAlerts" class="w-full text-right px-3.5 py-2.5 rounded-xl transition flex items-center justify-between nav-item-inactive cursor-pointer" title="إدارة إنذارات الغياب والمخالفات وإرسال التنبيهات البريدية">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                            </svg>
+                            <span class="text-xs font-bold">إنذارات الغياب والمخالفات</span>
+                        </div>
+                        <span id="avaPendingBadge" class="hidden text-[10px] bg-rose-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs">0</span>
+                    </button>
                     <!-- Link 5: Admin Certificates -->
                     <button onclick="switchTab('adminCertificates')" id="btn-adminCertificates" class="w-full text-right px-3.5 py-2.5 rounded-xl transition flex items-center gap-3 nav-item-inactive cursor-pointer">
                         <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -3412,6 +3422,10 @@
                         <button id="tpModalPledgeFormBtn" type="button" onclick="openPledgeFormModal(document.getElementById('tpOriginalId') ? document.getElementById('tpOriginalId').value : (document.getElementById('tpModalIdDisplay') ? document.getElementById('tpModalIdDisplay').innerText : ''));" class="bg-gradient-to-r from-slate-900 to-black hover:from-black hover:to-slate-900 text-amber-300 font-black p-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-amber-500/40" title="فتح وطباعة نموذج تعهد وإقرار المتدرب">
                             <span>✍️</span>
                             <span>نموذج التعهد</span>
+                        </button>
+                        <button type="button" id="tpModalAttendBtn" onclick="markTraineeAttendAction(document.getElementById('tpOriginalId') ? document.getElementById('tpOriginalId').value : (document.getElementById('tpModalIdDisplay') ? document.getElementById('tpModalIdDisplay').innerText : ''))" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black p-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer" title="تحضير المتدرب وإرسال إشعار الحضور">
+                            <span>✅</span>
+                            <span>تحضير المتدرب</span>
                         </button>
                         <button type="button" id="tpQuickCopyPhoneBtn" onclick="copyModalPhone()" class="bg-white hover:bg-amber-50 text-slate-800 font-bold p-2.5 rounded-xl text-xs transition border border-slate-200 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer">
                             <span>📲</span>
@@ -6631,6 +6645,109 @@
             </div>
             <!-- ==================== INSTITUTION FILES (ملفات المؤسسة والتصدير المعتمد) ==================== -->
                     <!-- ==================== TAB: DISCIPLINARY WARNINGS MANAGEMENT ==================== -->
+        <!-- ==================== TAB: ABSENCE & VIOLATIONS ALERTS (إدارة إنذارات الغياب والمخالفات) ==================== -->
+        <div id="tab-absenceViolationAlerts" class="hidden space-y-6">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-r from-slate-950 via-[#0F2942] to-slate-900 text-white p-6 rounded-3xl shadow-xl border border-amber-500/30 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <button type="button" onclick="goBackTab('attendance')" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-black px-3.5 py-2.5 rounded-2xl text-xs transition cursor-pointer flex items-center gap-1.5 shrink-0" title="رجوع">
+                            <span>⬅️</span>
+                            <span>رجوع</span>
+                        </button>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-400 text-slate-950">الربط الآلي المباشر</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">تنبيهات البريد الإلكتروني</span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-black tracking-tight">إدارة إنذارات الغياب والمخالفات</h2>
+                            <p class="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                                متابعة المتدربين الغائبين والمخالفين حسب المجموعة، وإرسال إشعارات الإنذار الفردية أو الجماعية عبر البريد الإلكتروني مباشرة.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- KPI Summary Counters -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 self-start lg:self-auto shrink-0">
+                        <div class="bg-white/10 border border-white/15 px-3 py-2 rounded-2xl text-center min-w-[78px]">
+                            <span class="block text-[10px] text-slate-300 font-bold">المعروض</span>
+                            <span id="avaStatTotal" class="text-lg font-black text-white font-mono">0</span>
+                        </div>
+                        <div class="bg-rose-500/15 border border-rose-400/30 px-3 py-2 rounded-2xl text-center min-w-[78px]">
+                            <span class="block text-[10px] text-rose-200 font-bold">غياب</span>
+                            <span id="avaStatAbsence" class="text-lg font-black text-rose-300 font-mono">0</span>
+                        </div>
+                        <div class="bg-orange-500/15 border border-orange-400/30 px-3 py-2 rounded-2xl text-center min-w-[78px]">
+                            <span class="block text-[10px] text-orange-200 font-bold">مخالفة</span>
+                            <span id="avaStatViolations" class="text-lg font-black text-orange-300 font-mono">0</span>
+                        </div>
+                        <div class="bg-amber-500/15 border border-amber-400/30 px-3 py-2 rounded-2xl text-center min-w-[78px]">
+                            <span class="block text-[10px] text-amber-200 font-bold">بانتظار الإرسال</span>
+                            <span id="avaStatPending" class="text-lg font-black text-amber-300 font-mono">0</span>
+                        </div>
+                        <div class="bg-emerald-500/15 border border-emerald-400/30 px-3 py-2 rounded-2xl text-center min-w-[78px] col-span-2 sm:col-span-1">
+                            <span class="block text-[10px] text-emerald-200 font-bold">تم الإرسال</span>
+                            <span id="avaStatSent" class="text-lg font-black text-emerald-300 font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Toolbar -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
+                    <div class="flex-1 max-w-xs">
+                        <label for="avaGroupFilterSelect" class="block text-xs font-black text-slate-700 dark:text-slate-300 mb-1.5">تصفية حسب المجموعة:</label>
+                        <select id="avaGroupFilterSelect" onchange="fetchAbsenceViolationAlerts()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
+                            <option value="ALL">جميع المجموعات (ALL)</option>
+                        </select>
+                    </div>
+                    <button type="button" id="avaRefreshBtn" onclick="fetchAbsenceViolationAlerts()" class="bg-[#0F2942] hover:bg-[#1E3A8A] text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="avaRefreshIcon">🔄</span>
+                        <span>تحديث القائمة</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span id="avaLastUpdatedLabel" class="text-[11px] font-bold text-slate-400 dark:text-slate-500">لم يتم الجلب بعد</span>
+                    <button type="button" id="avaSendAllBtn" onclick="sendAllDisplayedAbsenceAlerts()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span>📧</span>
+                        <span>إرسال الإنذارات للمعروضين</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alerts Data Table -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                <div class="px-5 py-4 bg-slate-950 text-white flex items-center justify-between gap-3 flex-wrap border-b border-amber-500/20">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <h3 class="font-black text-sm">قائمة المتدربين الغائبين والمخالفين</h3>
+                    </div>
+                    <span id="avaTableCountBadge" class="text-xs font-bold text-amber-300">0 سجل</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs border-collapse">
+                        <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-black border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-3.5 text-center w-14">#</th>
+                                <th class="p-3.5">الاسم</th>
+                                <th class="p-3.5">المجموعة</th>
+                                <th class="p-3.5 text-center">نوع الحالة</th>
+                                <th class="p-3.5">التفاصيل</th>
+                                <th class="p-3.5 text-center w-40">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="avaTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                            <tr>
+                                <td colspan="6" class="p-10 text-center text-slate-400 font-bold text-xs">
+                                    اضغط "تحديث القائمة" لجلب بيانات الغياب والمخالفات...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- ==================== TAB: UNIFIED FORMS HUB (مركز النماذج الموحد) ==================== -->
         <div id="tab-formsHub" class="hidden space-y-6">
             <!-- Header Banner -->
@@ -10634,6 +10751,7 @@ ${details}
 
         const btnTraineeDossierModal = document.getElementById('btn-traineeDossierModal');
         const btnFormsHub = document.getElementById('btn-formsHub');
+        const btnAbsenceViolationAlerts = document.getElementById('btn-absenceViolationAlerts');
         const btnRegistrationFormModal = document.getElementById('btn-registrationFormModal');
         const btnPledgeFormModal = document.getElementById('btn-pledgeFormModal');
         const tpModalComprehensiveBtn = document.getElementById('tpModalComprehensiveBtn');
@@ -10643,7 +10761,7 @@ ${details}
         const aqComprehensiveBtn = document.getElementById('aqComprehensiveBtn');
         const aqRegFormBtn = document.getElementById('aqRegFormBtn');
         const aqPledgeFormBtn = document.getElementById('aqPledgeFormBtn');
-        [btnCompanyDashboard, btnTraineeDossierModal, btnFormsHub, btnRegistrationFormModal, btnPledgeFormModal, tpModalComprehensiveBtn, tpModalRegFormBtn, tpModalPledgeFormBtn, tpModalInstFilesBtn, aqComprehensiveBtn, aqRegFormBtn, aqPledgeFormBtn].forEach(el => {
+        [btnCompanyDashboard, btnTraineeDossierModal, btnFormsHub, btnAbsenceViolationAlerts, btnRegistrationFormModal, btnPledgeFormModal, tpModalComprehensiveBtn, tpModalRegFormBtn, tpModalPledgeFormBtn, tpModalInstFilesBtn, aqComprehensiveBtn, aqRegFormBtn, aqPledgeFormBtn].forEach(el => {
 
             if (!el) return;
 
@@ -10731,7 +10849,7 @@ ${details}
             const btnSupportTickets = document.getElementById('btn-supportTickets');
 
             const btnDisciplinaryWarnings = document.getElementById('btn-disciplinaryWarnings');
-            const allStaffBtns = [btnAttendance, btnTrainerDashboard, btnTrainerLms, btnTrainerSubmissions, btnGradesSystem, btnSubmissionsCalendar, btnMasterSchedule, btnSettings, btnTrainerReports, btnUsers, btnTimesheet, btnArchive, btnVirtualClass, btnAdminReports, btnAdminCertificates, btnInstitutionFiles, btnFormsHub, btnCompanyDashboard, btnDisciplinaryWarnings, btnTraineeDossierModal, btnRegistrationFormModal, btnSupportTickets];
+            const allStaffBtns = [btnAttendance, btnTrainerDashboard, btnTrainerLms, btnTrainerSubmissions, btnGradesSystem, btnSubmissionsCalendar, btnMasterSchedule, btnSettings, btnTrainerReports, btnUsers, btnTimesheet, btnArchive, btnVirtualClass, btnAdminReports, btnAdminCertificates, btnInstitutionFiles, btnFormsHub, btnAbsenceViolationAlerts, btnCompanyDashboard, btnDisciplinaryWarnings, btnTraineeDossierModal, btnRegistrationFormModal, btnSupportTickets];
 
             allStaffBtns.forEach(b => { if (b) b.classList.add('hidden'); });
 
@@ -10761,7 +10879,7 @@ ${details}
 
             if (sideTotalCont) sideTotalCont.classList.add('hidden'); // إخفاء إجمالي المتدربين المسجلين بحساب المتدرب
 
-            ['attendance', 'trainerDashboard', 'trainerLms', 'trainerSubmissions', 'gradesSystem', 'masterSchedule', 'settings', 'trainerReports', 'users', 'timesheet', 'archive', 'virtualClass', 'adminReports', 'adminCertificates', 'formsHub', 'institutionFiles', 'disciplinaryWarnings', 'companyDashboard', 'attendanceSheet', 'supportTickets'].forEach(tabId => {
+            ['attendance', 'trainerDashboard', 'trainerLms', 'trainerSubmissions', 'gradesSystem', 'masterSchedule', 'settings', 'trainerReports', 'users', 'timesheet', 'archive', 'virtualClass', 'adminReports', 'adminCertificates', 'formsHub', 'absenceViolationAlerts', 'institutionFiles', 'disciplinaryWarnings', 'companyDashboard', 'attendanceSheet', 'supportTickets'].forEach(tabId => {
 
                 const el = document.getElementById(`tab-${tabId}`);
 
@@ -10886,7 +11004,7 @@ ${details}
 
             // إخفاء حاويات الصفحات غير المصرح بها
 
-            ['attendance', 'attendanceSheet', 'formsHub', 'institutionFiles', 'disciplinaryWarnings', 'companyDashboard', 'settings', 'timesheet', 'users', 'archive', 'studentDashboard', 'studentLms', 'studentGrades', 'studentVirtualClass', 'adminReports', 'adminCertificates'].forEach(tabId => {
+            ['attendance', 'attendanceSheet', 'formsHub', 'absenceViolationAlerts', 'institutionFiles', 'disciplinaryWarnings', 'companyDashboard', 'settings', 'timesheet', 'users', 'archive', 'studentDashboard', 'studentLms', 'studentGrades', 'studentVirtualClass', 'adminReports', 'adminCertificates'].forEach(tabId => {
 
                 const el = document.getElementById(`tab-${tabId}`);
 
@@ -10916,6 +11034,7 @@ ${details}
 
             if (btnInstitutionFiles) btnInstitutionFiles.classList.add('hidden');
             if (btnFormsHub) btnFormsHub.classList.add('hidden');
+            if (btnAbsenceViolationAlerts) btnAbsenceViolationAlerts.classList.add('hidden');
 
             if (topInstitutionFilesBtn) topInstitutionFilesBtn.classList.add('hidden');
             if (topDisciplinaryWarningsBtn) topDisciplinaryWarningsBtn.classList.add('hidden');
@@ -10971,6 +11090,7 @@ ${details}
 
             if (btnInstitutionFiles) btnInstitutionFiles.classList.remove('hidden');
             if (btnFormsHub) btnFormsHub.classList.remove('hidden');
+            if (btnAbsenceViolationAlerts) btnAbsenceViolationAlerts.classList.remove('hidden');
 
             if (topInstitutionFilesBtn) topInstitutionFilesBtn.classList.remove('hidden');
             if (topDisciplinaryWarningsBtn) topDisciplinaryWarningsBtn.classList.remove('hidden');
@@ -11227,7 +11347,7 @@ ${details}
 
             } else {
 
-                const allowedAdminTabs = ['attendance', 'masterSchedule', 'settings', 'timesheet', 'archive', 'users', 'gradesSystem', 'trainerReports', 'adminReports', 'adminCertificates', 'submissionsCalendar', 'attendanceSheet', 'formsHub', 'institutionFiles', 'disciplinaryWarnings', 'virtualClass', 'supportTickets', 'companyDashboard'];
+                const allowedAdminTabs = ['attendance', 'masterSchedule', 'settings', 'timesheet', 'archive', 'users', 'gradesSystem', 'trainerReports', 'adminReports', 'adminCertificates', 'submissionsCalendar', 'attendanceSheet', 'formsHub', 'absenceViolationAlerts', 'institutionFiles', 'disciplinaryWarnings', 'virtualClass', 'supportTickets', 'companyDashboard'];
 
                 let candidateTab = savedTab;
 
@@ -11361,6 +11481,310 @@ ${details}
     }
     window.renderFormsHub = renderFormsHub;
 
+    // ===================================================================
+    // ABSENCE & VIOLATIONS ALERTS (إدارة إنذارات الغياب والمخالفات - GAS)
+    // ===================================================================
+    const GAS_ALERTS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw1AAS_JXez0BXZGw0LvH6-h8xZs5tVEHGMdH0Uy3Wn6vIWU6Bp0WmJE6Q1uMkn9QgK/exec';
+    let avaCurrentItems = [];
+    let avaIsLoading = false;
+
+    function resolveTraineeEmailForGas(trainee) {
+        if (!trainee) return '';
+        const cleanId = (typeof cleanNationalId === 'function') ? cleanNationalId(trainee.id) : String(trainee.id || '').replace(/\D/g, '');
+        const pRec = (typeof phoneDirectory !== 'undefined' && phoneDirectory) ? (phoneDirectory[cleanId] || phoneDirectory[trainee.id] || {}) : {};
+        const mRec = (typeof MASTER_TRAINEE_REGISTRATION_DIRECTORY !== 'undefined' && MASTER_TRAINEE_REGISTRATION_DIRECTORY) ? (MASTER_TRAINEE_REGISTRATION_DIRECTORY[cleanId] || {}) : {};
+        return String(trainee.email || pRec.email || mRec.email || '').trim();
+    }
+
+    async function markTraineeAttendAction(traineeId) {
+        if (!traineeId) return;
+        const cleanId = (typeof cleanNationalId === 'function') ? cleanNationalId(traineeId) : String(traineeId).replace(/\D/g, '');
+        const pool = (typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0) ? trainees : [];
+        let trainee = pool.find(t => String(t.id).trim() === String(traineeId).trim() || (typeof cleanNationalId === 'function' && cleanNationalId(t.id) === cleanId));
+        if (!trainee && typeof getUnifiedTraineesPool === 'function') {
+            trainee = getUnifiedTraineesPool().find(t => String(t.id).trim() === String(traineeId).trim() || (typeof cleanNationalId === 'function' && cleanNationalId(t.id) === cleanId));
+        }
+
+        const dayIdx = (typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0;
+        if (trainee) {
+            if (!Array.isArray(trainee.weeklyAttendance)) {
+                trainee.weeklyAttendance = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
+            }
+            trainee.weeklyAttendance[dayIdx] = [true, true, true, true];
+            try {
+                if (typeof saveData === 'function') saveData();
+                if (typeof syncCoreDataToCloud === 'function') syncCoreDataToCloud();
+                if (typeof syncAttendanceDirectToSupabase === 'function') syncAttendanceDirectToSupabase([trainee]);
+            } catch (e) {}
+        }
+
+        const traineeEmail = resolveTraineeEmailForGas(trainee || { id: cleanId });
+        try {
+            await fetch(GAS_ALERTS_WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'attend', email: traineeEmail })
+            });
+        } catch (err) {
+            console.warn('GAS attend POST error:', err);
+        }
+
+        if (typeof renderApp === 'function' && !document.getElementById('tab-attendance')?.classList.contains('hidden')) {
+            renderApp();
+        }
+        if (typeof renderTrainerDashboard === 'function' && !document.getElementById('tab-trainerDashboard')?.classList.contains('hidden')) {
+            renderTrainerDashboard();
+        }
+        if (typeof showToast === 'function') {
+            const labelName = trainee?.name || cleanId;
+            showToast(traineeEmail ? `✅ تم تحضير (${labelName}) وإرسال التحضير بنجاح` : `✅ تم تحضير (${labelName}) محلياً (لا يوجد بريد مسجل)`, traineeEmail ? 'success' : 'info');
+        }
+    }
+    window.markTraineeAttendAction = markTraineeAttendAction;
+
+    function populateAvaGroupDropdown(extraGroups = []) {
+        const sel = document.getElementById('avaGroupFilterSelect');
+        if (!sel) return;
+        const prevVal = sel.value || 'ALL';
+        const groupsSet = new Set();
+        try {
+            const pool = (typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : (Array.isArray(trainees) ? trainees : []);
+            pool.forEach(t => { if (t && t.group && String(t.group).trim()) groupsSet.add(String(t.group).trim()); });
+        } catch (e) {}
+        (extraGroups || []).forEach(g => { if (g && String(g).trim()) groupsSet.add(String(g).trim()); });
+
+        const sortedGroups = Array.from(groupsSet).sort((a, b) => a.localeCompare(b, 'ar'));
+        sel.innerHTML = '<option value="ALL">جميع المجموعات (ALL)</option>' +
+            sortedGroups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (prevVal === 'ALL' || groupsSet.has(prevVal)) {
+            sel.value = prevVal;
+        } else if (prevVal) {
+            const opt = document.createElement('option');
+            opt.value = prevVal;
+            opt.textContent = prevVal;
+            sel.appendChild(opt);
+            sel.value = prevVal;
+        }
+    }
+
+    function initAbsenceViolationAlertsTab() {
+        populateAvaGroupDropdown();
+        fetchAbsenceViolationAlerts(true);
+    }
+    window.initAbsenceViolationAlertsTab = initAbsenceViolationAlertsTab;
+
+    async function fetchAbsenceViolationAlerts(isSilent = false) {
+        if (avaIsLoading) return;
+        const sel = document.getElementById('avaGroupFilterSelect');
+        const selectedGroup = sel ? (sel.value || 'ALL') : 'ALL';
+        const tbody = document.getElementById('avaTableBody');
+        const refreshBtn = document.getElementById('avaRefreshBtn');
+        const refreshIcon = document.getElementById('avaRefreshIcon');
+
+        avaIsLoading = true;
+        if (refreshBtn) refreshBtn.disabled = true;
+        if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        if (tbody && avaCurrentItems.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-10 text-center text-slate-500 dark:text-slate-400 font-bold text-xs">
+                        <div class="inline-flex items-center gap-2">
+                            <span class="w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin"></span>
+                            <span>جاري جلب قائمة الغياب والمخالفات...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        try {
+            const url = `${GAS_ALERTS_WEBHOOK_URL}?group=${encodeURIComponent(selectedGroup)}`;
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const rawList = Array.isArray(data)
+                ? data
+                : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.items) ? data.items : (Array.isArray(data?.rows) ? data.rows : [])));
+
+            avaCurrentItems = rawList.map((item, idx) => ({
+                rowIndex: item.rowIndex !== undefined ? item.rowIndex : (idx + 1),
+                name: String(item.name || '').trim() || '—',
+                email: String(item.email || '').trim(),
+                group: String(item.group || '').trim() || '—',
+                issueType: String(item.issueType || '').trim() || 'مخالفة',
+                details: String(item.details || '').trim() || '—',
+                alreadySent: Boolean(item.alreadySent === true || item.alreadySent === 'true' || item.alreadySent === 1)
+            }));
+
+            populateAvaGroupDropdown(avaCurrentItems.map(x => x.group).filter(g => g && g !== '—'));
+            renderAbsenceViolationAlertsTable();
+
+            const updatedEl = document.getElementById('avaLastUpdatedLabel');
+            if (updatedEl) {
+                const nowStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updatedEl.textContent = `آخر تحديث: ${nowStr}`;
+            }
+            if (!isSilent && typeof showToast === 'function') {
+                showToast(`✅ تم تحديث القائمة (${avaCurrentItems.length} سجل)`, 'success');
+            }
+        } catch (err) {
+            console.error('fetchAbsenceViolationAlerts error:', err);
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-10 text-center text-rose-600 dark:text-rose-400 font-bold text-xs space-y-2">
+                            <div>⚠️ تعذر جلب البيانات من Google Apps Script (${escapeHtml(err.message || 'خطأ في الاتصال')})</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">تأكد من نشر السكربت في Google Apps Script بصلاحية الوصول: <b>أي شخص (Anyone)</b> ومنح أذونات التشغيل.</div>
+                            <button type="button" onclick="fetchAbsenceViolationAlerts()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-amber-300 text-xs font-black cursor-pointer">إعادة المحاولة</button>
+                        </td>
+                    </tr>
+                `;
+            }
+            if (!isSilent && typeof showToast === 'function') {
+                showToast('تعذر جلب قائمة الغياب والمخالفات، تأكد من اتصال الإنترنت أو صلاحية الرابط', 'error');
+            }
+        } finally {
+            avaIsLoading = false;
+            if (refreshBtn) refreshBtn.disabled = false;
+            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        }
+    }
+    window.fetchAbsenceViolationAlerts = fetchAbsenceViolationAlerts;
+
+    function isAbsenceIssueType(issueType) {
+        const s = String(issueType || '').toLowerCase();
+        return s.includes('غياب') || s.includes('غائب') || s.includes('absent') || s.includes('absence');
+    }
+
+    function renderAbsenceViolationAlertsTable() {
+        const tbody = document.getElementById('avaTableBody');
+        const totalEl = document.getElementById('avaStatTotal');
+        const absEl = document.getElementById('avaStatAbsence');
+        const violEl = document.getElementById('avaStatViolations');
+        const pendEl = document.getElementById('avaStatPending');
+        const sentEl = document.getElementById('avaStatSent');
+        const badgeCount = document.getElementById('avaTableCountBadge');
+        const navBadge = document.getElementById('avaPendingBadge');
+        const sendAllBtn = document.getElementById('avaSendAllBtn');
+
+        const total = avaCurrentItems.length;
+        let absCount = 0;
+        let violCount = 0;
+        let sentCount = 0;
+        let pendCount = 0;
+
+        avaCurrentItems.forEach(item => {
+            if (isAbsenceIssueType(item.issueType)) absCount++;
+            else violCount++;
+            if (item.alreadySent) sentCount++;
+            else pendCount++;
+        });
+
+        if (totalEl) totalEl.textContent = total;
+        if (absEl) absEl.textContent = absCount;
+        if (violEl) violEl.textContent = violCount;
+        if (pendEl) pendEl.textContent = pendCount;
+        if (sentEl) sentEl.textContent = sentCount;
+        if (badgeCount) badgeCount.textContent = `${total} سجل`;
+        if (navBadge) {
+            navBadge.textContent = pendCount;
+            navBadge.classList.toggle('hidden', pendCount <= 0);
+        }
+        if (sendAllBtn) sendAllBtn.disabled = (pendCount === 0);
+
+        if (!tbody) return;
+        if (total === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-10 text-center text-emerald-600 dark:text-emerald-400 font-black text-xs">
+                        🎉 لا توجد حالات غياب أو مخالفات مسجلة في هذا النطاق حالياً.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = avaCurrentItems.map((item, idx) => {
+            const isAbs = isAbsenceIssueType(item.issueType);
+            const issueBadge = isAbs
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">🔴 ${escapeHtml(item.issueType)}</span>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-orange-100 text-orange-800 border border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800">🟠 ${escapeHtml(item.issueType)}</span>`;
+
+            const actionHtml = item.alreadySent
+                ? `<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">✓ تم الإرسال</span>`
+                : `<button type="button" onclick="sendSingleAbsenceAlert(${idx})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] transition shadow-xs cursor-pointer inline-flex items-center gap-1">
+                        <span>📧</span>
+                        <span>إرسال إيميل</span>
+                   </button>`;
+
+            return `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition">
+                    <td class="p-3.5 text-center font-mono text-slate-400 font-bold">${escapeHtml(String(item.rowIndex))}</td>
+                    <td class="p-3.5">
+                        <div class="font-black text-slate-900 dark:text-white">${escapeHtml(item.name)}</div>
+                        ${item.email ? `<div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(item.email)}</div>` : ''}
+                    </td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">${escapeHtml(item.group)}</span>
+                    </td>
+                    <td class="p-3.5 text-center">${issueBadge}</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300 max-w-md">${escapeHtml(item.details)}</td>
+                    <td class="p-3.5 text-center">${actionHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function postAlertsToGas(targets) {
+        if (!Array.isArray(targets) || targets.length === 0) return;
+        const sendAllBtn = document.getElementById('avaSendAllBtn');
+        if (sendAllBtn) sendAllBtn.disabled = true;
+        if (typeof showToast === 'function') {
+            showToast(`⏳ جاري إرسال ${targets.length} إنذار عبر البريد الإلكتروني...`, 'info');
+        }
+
+        try {
+            await fetch(GAS_ALERTS_WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'send_alerts', targets })
+            });
+
+            if (typeof showToast === 'function') {
+                showToast(`✅ تم إرسال طلب التنبيه لـ (${targets.length})، جاري تأكيد الحالة بعد ثانيتين...`, 'success');
+            }
+            setTimeout(() => {
+                fetchAbsenceViolationAlerts(true);
+            }, 2000);
+        } catch (err) {
+            console.error('postAlertsToGas error:', err);
+            if (sendAllBtn) sendAllBtn.disabled = false;
+            if (typeof showToast === 'function') {
+                showToast('حدث خطأ أثناء إرسال الإنذارات', 'error');
+            }
+        }
+    }
+
+    function sendSingleAbsenceAlert(idx) {
+        const item = avaCurrentItems[idx];
+        if (!item || item.alreadySent) return;
+        postAlertsToGas([item]);
+    }
+    window.sendSingleAbsenceAlert = sendSingleAbsenceAlert;
+
+    function sendAllDisplayedAbsenceAlerts() {
+        const pendingTargets = avaCurrentItems.filter(item => !item.alreadySent);
+        if (pendingTargets.length === 0) {
+            if (typeof showToast === 'function') showToast('جميع الحالات المعروضة تم إرسال الإنذار لها مسبقاً', 'info');
+            return;
+        }
+        postAlertsToGas(pendingTargets);
+    }
+    window.sendAllDisplayedAbsenceAlerts = sendAllDisplayedAbsenceAlerts;
+
+
     window._uiDebounceTimers = window._uiDebounceTimers || {};
     function debounceUI(key, fn, delay = 160) {
         if (window._uiDebounceTimers[key]) clearTimeout(window._uiDebounceTimers[key]);
@@ -11449,7 +11873,7 @@ ${details}
 
         } catch (tabSaveErr) {}
 
-        const tabs = ['attendance', 'trainerDashboard', 'trainerLms', 'trainerSubmissions', 'gradesSystem', 'masterSchedule', 'settings', 'trainerReports', 'users', 'timesheet', 'archive', 'studentDashboard', 'studentCourses', 'studentTasks', 'studentLms', 'studentGrades', 'submissionsCalendar', 'studentAccount', 'virtualClass', 'studentVirtualClass', 'attendanceSheet', 'adminReports', 'adminCertificates', 'formsHub', 'institutionFiles', 'supportTickets', 'companyDashboard', 'disciplinaryWarnings'];
+        const tabs = ['attendance', 'trainerDashboard', 'trainerLms', 'trainerSubmissions', 'gradesSystem', 'masterSchedule', 'settings', 'trainerReports', 'users', 'timesheet', 'archive', 'studentDashboard', 'studentCourses', 'studentTasks', 'studentLms', 'studentGrades', 'submissionsCalendar', 'studentAccount', 'virtualClass', 'studentVirtualClass', 'attendanceSheet', 'adminReports', 'adminCertificates', 'formsHub', 'absenceViolationAlerts', 'institutionFiles', 'supportTickets', 'companyDashboard', 'disciplinaryWarnings'];
 
         tabs.forEach(t => {
 
@@ -11622,6 +12046,10 @@ ${details}
             } else if (tab === 'formsHub') {
 
                 if (typeof renderFormsHub === 'function') renderFormsHub();
+
+            } else if (tab === 'absenceViolationAlerts') {
+
+                if (typeof initAbsenceViolationAlertsTab === 'function') initAbsenceViolationAlertsTab();
 
             } else if (tab === 'disciplinaryWarnings') {
 
@@ -16557,6 +16985,9 @@ ${details}
 
                         <div class="flex items-center justify-center gap-1.5 flex-wrap">
 
+                            <button type="button" onclick="markTraineeAttendAction('${t.id}')" title="تحضير المتدرب لليوم وإرسال التحضير" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1 rounded text-[11px] transition shadow-2xs cursor-pointer flex items-center gap-1">
+                                <span>✓ تحضير</span>
+                            </button>
                             <button onclick="openTraineeCourseContentModal('${t.id}', null, '${currentTrainerCourseKey}')" title="معاينة محتوى المتدرب المعروض وتكليفاته وتسليماته" class="bg-[#0F2942] hover:bg-[#1E3A8A] text-amber-300 font-black px-2.5 py-1 rounded text-[11px] transition shadow-2xs cursor-pointer flex items-center gap-1">
 
                                 <span>📚 المحتوى</span>
@@ -22113,6 +22544,10 @@ ${details}
 
                             </span>
 
+                            <button type="button" onclick="markTraineeAttendAction('${t.id}')" title="تحضير المتدرب لليوم وإرسال التحضير" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-black px-2.5 py-1 rounded-xl transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>✓</span>
+                                <span>تحضير</span>
+                            </button>
                             <button type="button" onclick="openTraineeWeeklyCalendarModal('${t.id}')" title="عرض سجل الحضور كتقويم أسبوعي" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 font-extrabold px-2 py-1 rounded-xl transition flex items-center gap-1 border border-amber-300 shadow-2xs cursor-pointer">
 
                                 <span>🗓️</span>
