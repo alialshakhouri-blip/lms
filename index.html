@@ -6748,6 +6748,15 @@
                         </div>
                     </div>
 
+                    <!-- Exclude Entire Companies Bar -->
+                    <div class="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-black text-indigo-950 dark:text-indigo-200 ml-1">🛡️ استثناء شركات من الإرسال:</span>
+                            <div id="avaExcludedCompaniesChips" class="flex items-center gap-1.5 flex-wrap"></div>
+                        </div>
+                        <button type="button" id="avaClearExcludedCompsBtn" onclick="clearAvaExcludedCompanies()" class="hidden text-[10px] font-black px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-100 cursor-pointer">↩️ تفعيل كل الشركات</button>
+                    </div>
+
                     <!-- Category Tabs & Campaign Actions -->
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -11783,9 +11792,80 @@ ${details}
     }
     window.onAvaSysGroupFilterChange = onAvaSysGroupFilterChange;
 
-    // ==================== القائمة المستثناة (إجازة / تكليف مؤقت خارج المعهد) ====================
+    // ==================== القائمة المستثناة (شركات + متدربون بإجازة / تكليف مؤقت) ====================
     const AVA_EXCLUDED_STORAGE_KEY = 'sys_ava_excluded_trainees_v1';
+    const AVA_EXCLUDED_COMPANIES_KEY = 'sys_ava_excluded_companies_v1';
     let avaExcludeModalTargetKey = null;
+
+    function getAvaExcludedCompaniesSet() {
+        try {
+            const raw = localStorage.getItem(AVA_EXCLUDED_COMPANIES_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return new Set(Array.isArray(arr) ? arr.map(c => String(c || '').trim()).filter(Boolean) : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function saveAvaExcludedCompaniesSet(setObj) {
+        try {
+            localStorage.setItem(AVA_EXCLUDED_COMPANIES_KEY, JSON.stringify(Array.from(setObj || [])));
+        } catch (e) {}
+    }
+
+    function toggleAvaExcludedCompany(encodedComp) {
+        const comp = decodeURIComponent(encodedComp);
+        if (!comp) return;
+        const exclSet = getAvaExcludedCompaniesSet();
+        let added = false;
+        if (exclSet.has(comp)) {
+            exclSet.delete(comp);
+        } else {
+            exclSet.add(comp);
+            added = true;
+        }
+        saveAvaExcludedCompaniesSet(exclSet);
+        renderAvaSystemSummary();
+        if (typeof showToast === 'function') {
+            showToast(added ? `🛡️ تم استثناء شركة (${comp}) من قوائم الإرسال` : `↩️ تم إلغاء استثناء شركة (${comp})`, added ? 'info' : 'success');
+        }
+    }
+    window.toggleAvaExcludedCompany = toggleAvaExcludedCompany;
+
+    function clearAvaExcludedCompanies() {
+        saveAvaExcludedCompaniesSet(new Set());
+        renderAvaSystemSummary();
+        if (typeof showToast === 'function') showToast('↩️ تم تفعيل جميع الشركات في قوائم الإرسال', 'success');
+    }
+    window.clearAvaExcludedCompanies = clearAvaExcludedCompanies;
+
+    function renderAvaExcludedCompaniesChips() {
+        const box = document.getElementById('avaExcludedCompaniesChips');
+        const clearBtn = document.getElementById('avaClearExcludedCompsBtn');
+        if (!box) return;
+        const pool = (typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0)
+            ? trainees
+            : ((typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : []);
+        const compSet = new Set();
+        pool.forEach(t => {
+            const c = String(t?.company || '').trim();
+            if (c && c !== 'البيانات' && c !== 'عام' && c !== 'المؤسسة') compSet.add(c);
+        });
+        const excludedSet = getAvaExcludedCompaniesSet();
+        const comps = Array.from(compSet).sort((a, b) => a.localeCompare(b, 'ar'));
+        box.innerHTML = comps.map(c => {
+            const isExcl = excludedSet.has(c);
+            const enc = encodeURIComponent(c);
+            const cls = isExcl
+                ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-indigo-100';
+            return `<button type="button" onclick="toggleAvaExcludedCompany('${enc}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-black cursor-pointer transition inline-flex items-center gap-1 ${cls}">
+                <span>${isExcl ? '🚫 مستثناة:' : '🏢'}</span>
+                <span>${escapeHtml(c)}</span>
+            </button>`;
+        }).join('');
+        if (clearBtn) clearBtn.classList.toggle('hidden', excludedSet.size === 0);
+    }
 
     function getAvaTraineeKey(t) {
         if (!t) return '';
@@ -11829,6 +11909,7 @@ ${details}
             : ((typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0);
 
         const excludedMap = getAvaExcludedMap();
+        const excludedCompanies = getAvaExcludedCompaniesSet();
         const rows = [];
         const rowsMap = {};
         let total = 0, present = 0, partial = 0, absent = 0, excludedCount = 0;
@@ -11843,13 +11924,21 @@ ${details}
             total++;
             const key = getAvaTraineeKey(t);
             const exclInfo = excludedMap[key] || null;
+            const isCompExcluded = excludedCompanies.has(companyStr);
             const dayChecks = t.weeklyAttendance ? t.weeklyAttendance[todayIdx] : [false, false, false, false];
             const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent', label: 'غائب' };
             const email = resolveTraineeEmailForGas(t);
 
             let cat = 'absent';
+            let exclReason = '';
             if (exclInfo) {
                 cat = 'excluded';
+                exclReason = exclInfo.reason || 'إجازة / تكليف مؤقت';
+                excludedCount++;
+                avaCampaignSelectedKeys.delete(key);
+            } else if (isCompExcluded && st.type !== 'present') {
+                cat = 'excluded';
+                exclReason = `استثناء شركة (${companyStr})`;
                 excludedCount++;
                 avaCampaignSelectedKeys.delete(key);
             } else if (st.type === 'present') {
@@ -11870,8 +11959,9 @@ ${details}
                 group: groupStr,
                 email,
                 category: cat,
-                label: exclInfo ? `مستثنى: ${exclInfo.reason}` : (st.label || (cat === 'present' ? 'حاضر' : cat === 'violator' ? 'مخالف فترة' : 'غائب')),
-                excludedReason: exclInfo ? (exclInfo.reason || 'إجازة / تكليف مؤقت') : '',
+                label: exclReason ? `مستثنى: ${exclReason}` : (st.label || (cat === 'present' ? 'حاضر' : cat === 'violator' ? 'مخالف فترة' : 'غائب')),
+                excludedReason: exclReason,
+                excludedByCompany: Boolean(!exclInfo && isCompExcluded),
                 excludedAt: exclInfo ? (exclInfo.excludedAt || '') : ''
             };
             rows.push(rowObj);
@@ -11913,6 +12003,7 @@ ${details}
     }
 
     function renderAvaSystemSummary() {
+        renderAvaExcludedCompaniesChips();
         const data = getAvaSystemSummaryData(false);
         const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         setEl('avaSysTotal', data.total);
@@ -12197,7 +12288,9 @@ ${details}
 
             let act = '';
             if (r.category === 'excluded') {
-                act = `<button type="button" onclick="restoreAvaExcludedTrainee('${encKey}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer">↩️ إرجاع للقائمة</button>`;
+                act = r.excludedByCompany
+                    ? `<button type="button" onclick="toggleAvaExcludedCompany('${encodeURIComponent(r.company)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer">↩️ إلغاء استثناء الشركة</button>`
+                    : `<button type="button" onclick="restoreAvaExcludedTrainee('${encKey}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer">↩️ إرجاع للقائمة</button>`;
             } else {
                 const attendBtn = r.category === 'present'
                     ? ''
