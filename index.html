@@ -6701,7 +6701,7 @@
                     </div>
                     <span id="avaGasSyncStatus" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">بانتظار المزامنة مع Google Sheet...</span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
                     <button type="button" onclick="toggleAvaSystemPreview('ALL')" class="bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
                         <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">إجمالي النظام</span>
                         <span id="avaSysTotal" class="text-base font-black font-mono text-slate-900 dark:text-white">0</span>
@@ -6718,40 +6718,103 @@
                         <span class="text-[11px] font-bold text-rose-800 dark:text-rose-300">غائب اليوم ▾</span>
                         <span id="avaSysAbsent" class="text-base font-black font-mono text-rose-700 dark:text-rose-300">0</span>
                     </button>
-                    <button type="button" onclick="toggleAvaSystemPreview('issues')" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right col-span-2 sm:col-span-1">
+                    <button type="button" onclick="toggleAvaSystemPreview('issues')" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
                         <span class="text-[11px] font-black text-amber-900 dark:text-amber-300">⚠️ غائب + مخالف ▾</span>
                         <span id="avaSysIssuesCount" class="text-base font-black font-mono text-amber-700 dark:text-amber-300">0</span>
                     </button>
+                    <button type="button" onclick="toggleAvaSystemPreview('excluded')" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
+                        <span class="text-[11px] font-black text-indigo-900 dark:text-indigo-300">🛡️ المستثناة ▾</span>
+                        <span id="avaSysExcludedCount" class="text-base font-black font-mono text-indigo-700 dark:text-indigo-300">0</span>
+                    </button>
                 </div>
-                <div id="avaSystemPreviewBox" class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div id="avaSystemPreviewBox" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                    <!-- Company + Group + Search Filter Bar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-3">
+                        <div>
+                            <label for="avaSysCompanyFilter" class="block text-[10px] font-black text-slate-600 dark:text-slate-300 mb-1">تصفية بالشركة:</label>
+                            <select id="avaSysCompanyFilter" onchange="onAvaCompanyFilterChange()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-amber-500">
+                                <option value="ALL">جميع الشركات</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="avaSysGroupFilter" class="block text-[10px] font-black text-slate-600 dark:text-slate-300 mb-1">تصفية بالمجموعة:</label>
+                            <select id="avaSysGroupFilter" onchange="onAvaSysGroupFilterChange()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-amber-500">
+                                <option value="ALL">جميع المجموعات</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="avaSystemPreviewSearch" class="block text-[10px] font-black text-slate-600 dark:text-slate-300 mb-1">بحث سريع:</label>
+                            <input type="text" id="avaSystemPreviewSearch" oninput="renderAvaSystemPreviewList()" placeholder="ابحث بالاسم، الإيميل، الشركة أو المجموعة..." class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Category Tabs & Campaign Actions -->
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span id="avaSystemPreviewTitle" class="text-xs font-black text-slate-800 dark:text-slate-200 ml-1">قائمة الغائبين والمخالفين اليوم</span>
-                            <button type="button" onclick="toggleAvaSystemPreview('issues', true)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 hover:bg-rose-200 cursor-pointer">⚠️ الغائبون والمخالفون</button>
-                            <button type="button" onclick="toggleAvaSystemPreview('absent', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 cursor-pointer">🔴 الغائبون فقط</button>
-                            <button type="button" onclick="toggleAvaSystemPreview('violator', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-orange-50 cursor-pointer">🟠 المخالفون فقط</button>
-                            <button type="button" onclick="toggleAvaSystemPreview('present', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 cursor-pointer">✅ الحاضرون</button>
+                            <button type="button" id="avaTabBtn-issues" onclick="toggleAvaSystemPreview('issues', true)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 hover:bg-rose-200 cursor-pointer">⚠️ الغائبون والمخالفون</button>
+                            <button type="button" id="avaTabBtn-absent" onclick="toggleAvaSystemPreview('absent', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 cursor-pointer">🔴 الغائبون فقط</button>
+                            <button type="button" id="avaTabBtn-violator" onclick="toggleAvaSystemPreview('violator', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-orange-50 cursor-pointer">🟠 المخالفون فقط</button>
+                            <button type="button" id="avaTabBtn-present" onclick="toggleAvaSystemPreview('present', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 cursor-pointer">✅ الحاضرون</button>
+                            <button type="button" id="avaTabBtn-excluded" onclick="toggleAvaSystemPreview('excluded', true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 cursor-pointer">🛡️ القائمة المستثناة</button>
                         </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <input type="text" id="avaSystemPreviewSearch" oninput="renderAvaSystemPreviewList()" placeholder="بحث بالاسم أو الإيميل..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-bold outline-none">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="selectAllDisplayedAvaTrainees(true)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 cursor-pointer transition">☑️ تحديد المعروضين</button>
+                            <button type="button" onclick="selectAllDisplayedAvaTrainees(false)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition">⬜ إزالة المعروضين</button>
+                            <button type="button" id="avaClearCampaignBtn" onclick="clearAvaCampaignSelection()" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 cursor-pointer transition">🧹 تفريغ الحملة (0)</button>
                             <button type="button" onclick="exportAvaSystemIssuesExcel()" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">📥 تصدير Excel</button>
-                            <button type="button" id="avaSysSendBulkBtn" onclick="sendSystemPreviewBulkAlerts()" class="hidden text-[11px] font-black px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer transition disabled:opacity-50">📧 إرسال إيميل للمعروضين</button>
+                            <button type="button" id="avaSysSendBulkBtn" onclick="sendAvaCampaignSelectedAlerts()" class="text-[11px] font-black px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">📧 إرسال الحملة للمحددين (0)</button>
                             <button type="button" onclick="toggleAvaSystemPreview(null)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">طيّ</button>
                         </div>
                     </div>
-                    <div class="max-h-60 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-2xl">
+                    <div class="max-h-80 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-2xl">
                         <table class="w-full text-right text-[11px] border-collapse">
-                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black sticky top-0">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black sticky top-0 z-10">
                                 <tr>
-                                    <th class="p-2.5">الاسم</th>
+                                    <th class="p-2.5 text-center w-10">
+                                        <input type="checkbox" id="avaSysSelectAllCheckbox" onchange="selectAllDisplayedAvaTrainees(this.checked)" title="تحديد / إلغاء تحديد جميع المعروضين" class="w-4 h-4 accent-amber-500 cursor-pointer rounded">
+                                    </th>
+                                    <th class="p-2.5">الاسم والشركة</th>
                                     <th class="p-2.5">المجموعة</th>
                                     <th class="p-2.5">الإيميل</th>
-                                    <th class="p-2.5 text-center">الحالة بالنظام</th>
+                                    <th class="p-2.5 text-center">الحالة / السبب</th>
                                     <th class="p-2.5 text-center">إجراء</th>
                                 </tr>
                             </thead>
                             <tbody id="avaSystemPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exclude Trainee Modal (إجازة / تكليف مؤقت خارج المعهد) -->
+            <div id="avaExcludeModal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAvaExcludeModal()">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="px-5 py-4 bg-gradient-to-r from-[#0F2942] to-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span>🛡️</span>
+                            <h3 class="font-black text-sm">نقل إلى القائمة المستثناة</h3>
+                        </div>
+                        <button type="button" onclick="closeAvaExcludeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-black cursor-pointer">✕</button>
+                    </div>
+                    <div class="p-5 space-y-3.5 text-xs">
+                        <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3">
+                            <div id="avaExcludeTraineeName" class="font-black text-slate-900 dark:text-white text-sm">—</div>
+                            <div id="avaExcludeTraineeMeta" class="text-[11px] text-slate-500 mt-0.5">—</div>
+                        </div>
+                        <div>
+                            <label class="block font-black text-slate-700 dark:text-slate-300 mb-1.5">اختر السبب أو اكتب سبباً مخصصاً:</label>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <button type="button" onclick="setAvaExcludePreset('إجازة رسمية')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold cursor-pointer">إجازة رسمية</button>
+                                <button type="button" onclick="setAvaExcludePreset('تكليف مؤقت خارج المعهد')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold cursor-pointer">تكليف مؤقت خارج المعهد</button>
+                                <button type="button" onclick="setAvaExcludePreset('عذر طبي / إداري معتمد')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold cursor-pointer">عذر طبي / إداري</button>
+                            </div>
+                            <input type="text" id="avaExcludeReasonInput" value="إجازة / تكليف مؤقت خارج المعهد" placeholder="مثال: إجازة سنوية، تكليف ميداني..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <button type="button" onclick="closeAvaExcludeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold cursor-pointer">إلغاء</button>
+                            <button type="button" onclick="confirmAvaExcludeTrainee()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer shadow-sm">✓ حفظ في القائمة المستثناة</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -11620,35 +11683,121 @@ ${details}
     window.markTraineeAttendAction = markTraineeAttendAction;
 
     function populateAvaGroupDropdown(extraGroups = []) {
-        const sel = document.getElementById('avaGroupFilterSelect');
-        if (!sel) return;
-        const prevVal = sel.value || 'ALL';
-        const groupsSet = new Set();
-        try {
-            const pool = (typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : (Array.isArray(trainees) ? trainees : []);
-            pool.forEach(t => { if (t && t.group && String(t.group).trim()) groupsSet.add(String(t.group).trim()); });
-        } catch (e) {}
-        (extraGroups || []).forEach(g => { if (g && String(g).trim()) groupsSet.add(String(g).trim()); });
+        const bottomSel = document.getElementById('avaGroupFilterSelect');
+        const compSel = document.getElementById('avaSysCompanyFilter');
+        const sysGrpSel = document.getElementById('avaSysGroupFilter');
+        const pool = (typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : (Array.isArray(trainees) ? trainees : []);
 
-        const sortedGroups = Array.from(groupsSet).sort((a, b) => a.localeCompare(b, 'ar'));
-        sel.innerHTML = '<option value="ALL">جميع المجموعات (ALL)</option>' +
-            sortedGroups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-        if (prevVal === 'ALL' || groupsSet.has(prevVal)) {
-            sel.value = prevVal;
-        } else if (prevVal) {
-            const opt = document.createElement('option');
-            opt.value = prevVal;
-            opt.textContent = prevVal;
-            sel.appendChild(opt);
-            sel.value = prevVal;
+        // 1. Populate Company Filter
+        if (compSel) {
+            const prevComp = compSel.value || 'ALL';
+            const compSet = new Set();
+            pool.forEach(t => {
+                const c = String(t?.company || '').trim();
+                if (c) compSet.add(c);
+            });
+            const sortedComps = Array.from(compSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            compSel.innerHTML = '<option value="ALL">جميع الشركات (' + sortedComps.length + ')</option>' +
+                sortedComps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            compSel.value = (prevComp === 'ALL' || compSet.has(prevComp)) ? prevComp : 'ALL';
+        }
+
+        const selectedComp = compSel ? (compSel.value || 'ALL') : 'ALL';
+
+        // 2. Populate System Group Filter (filtered by selected Company if chosen)
+        if (sysGrpSel) {
+            const prevSysGrp = sysGrpSel.value || 'ALL';
+            const sysGroupsSet = new Set();
+            pool.forEach(t => {
+                if (!t) return;
+                if (selectedComp !== 'ALL' && String(t.company || '').trim() !== selectedComp) return;
+                const g = String(t.group || '').trim();
+                if (g) sysGroupsSet.add(g);
+            });
+            const sortedSysGroups = Array.from(sysGroupsSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            sysGrpSel.innerHTML = '<option value="ALL">جميع المجموعات (' + sortedSysGroups.length + ')</option>' +
+                sortedSysGroups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+            sysGrpSel.value = (prevSysGrp === 'ALL' || sysGroupsSet.has(prevSysGrp)) ? prevSysGrp : 'ALL';
+        }
+
+        // 3. Populate Bottom GAS Group Filter
+        if (bottomSel) {
+            const prevVal = bottomSel.value || 'ALL';
+            const groupsSet = new Set();
+            try {
+                pool.forEach(t => { if (t && t.group && String(t.group).trim()) groupsSet.add(String(t.group).trim()); });
+            } catch (e) {}
+            (extraGroups || []).forEach(g => { if (g && String(g).trim()) groupsSet.add(String(g).trim()); });
+
+            const sortedGroups = Array.from(groupsSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            bottomSel.innerHTML = '<option value="ALL">جميع المجموعات (ALL)</option>' +
+                sortedGroups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+            if (prevVal === 'ALL' || groupsSet.has(prevVal)) {
+                bottomSel.value = prevVal;
+            } else if (prevVal) {
+                const opt = document.createElement('option');
+                opt.value = prevVal;
+                opt.textContent = prevVal;
+                bottomSel.appendChild(opt);
+                bottomSel.value = prevVal;
+            }
         }
     }
 
-    let avaSysPreviewFilter = 'issues';
+    function onAvaCompanyFilterChange() {
+        populateAvaGroupDropdown();
+        renderAvaSystemSummary();
+    }
+    window.onAvaCompanyFilterChange = onAvaCompanyFilterChange;
 
-    function getAvaSystemSummaryData() {
-        const sel = document.getElementById('avaGroupFilterSelect');
-        const selectedGroup = sel ? (sel.value || 'ALL') : 'ALL';
+    function onAvaSysGroupFilterChange() {
+        const sysGrp = document.getElementById('avaSysGroupFilter')?.value || 'ALL';
+        const bottomSel = document.getElementById('avaGroupFilterSelect');
+        if (bottomSel && Array.from(bottomSel.options).some(o => o.value === sysGrp)) {
+            bottomSel.value = sysGrp;
+        }
+        renderAvaSystemSummary();
+    }
+    window.onAvaSysGroupFilterChange = onAvaSysGroupFilterChange;
+
+    // ==================== القائمة المستثناة (إجازة / تكليف مؤقت خارج المعهد) ====================
+    const AVA_EXCLUDED_STORAGE_KEY = 'sys_ava_excluded_trainees_v1';
+    let avaExcludeModalTargetKey = null;
+
+    function getAvaTraineeKey(t) {
+        if (!t) return '';
+        const cleanId = (typeof cleanNationalId === 'function') ? cleanNationalId(t.id) : String(t.id || '').replace(/\D/g, '');
+        if (cleanId) return 'id_' + cleanId;
+        const em = String(t.email || '').trim().toLowerCase();
+        if (em) return 'em_' + em;
+        return 'nm_' + String(t.name || '').trim() + '|' + String(t.group || '').trim();
+    }
+
+    function getAvaExcludedMap() {
+        try {
+            const raw = localStorage.getItem(AVA_EXCLUDED_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAvaExcludedMap(map) {
+        try {
+            localStorage.setItem(AVA_EXCLUDED_STORAGE_KEY, JSON.stringify(map || {}));
+        } catch (e) {}
+    }
+
+    // ==================== تحديد حملة الرسائل المستمر عبر الفلاتر ====================
+    let avaCampaignSelectedKeys = new Set();
+    let avaSysPreviewFilter = 'issues';
+    let avaRowsByKey = {};
+    let avaLastDisplayedSelectableKeys = [];
+
+    function getAvaSystemSummaryData(ignoreFilters = false) {
+        const selectedComp = ignoreFilters ? 'ALL' : (document.getElementById('avaSysCompanyFilter')?.value || 'ALL');
+        const selectedGroup = ignoreFilters ? 'ALL' : (document.getElementById('avaSysGroupFilter')?.value || document.getElementById('avaGroupFilterSelect')?.value || 'ALL');
         const list = (typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0)
             ? trainees
             : ((typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : []);
@@ -11656,43 +11805,111 @@ ${details}
             ? getInitialDayIndex()
             : ((typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0);
 
+        const excludedMap = getAvaExcludedMap();
         const rows = [];
-        let total = 0, present = 0, partial = 0, absent = 0, presentWithEmail = 0;
+        const rowsMap = {};
+        let total = 0, present = 0, partial = 0, absent = 0, excludedCount = 0;
+
         list.forEach(t => {
             if (!t) return;
-            if (selectedGroup !== 'ALL' && String(t.group || '').trim() !== selectedGroup) return;
+            const companyStr = String(t.company || '—').trim() || '—';
+            const groupStr = String(t.group || '—').trim() || '—';
+            if (selectedComp !== 'ALL' && companyStr !== selectedComp) return;
+            if (selectedGroup !== 'ALL' && groupStr !== selectedGroup) return;
+
             total++;
+            const key = getAvaTraineeKey(t);
+            const exclInfo = excludedMap[key] || null;
             const dayChecks = t.weeklyAttendance ? t.weeklyAttendance[todayIdx] : [false, false, false, false];
             const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent', label: 'غائب' };
             const email = resolveTraineeEmailForGas(t);
+
             let cat = 'absent';
-            if (st.type === 'present') {
+            if (exclInfo) {
+                cat = 'excluded';
+                excludedCount++;
+                avaCampaignSelectedKeys.delete(key);
+            } else if (st.type === 'present') {
                 cat = 'present';
                 present++;
-                if (email) presentWithEmail++;
             } else if (st.type === 'violator' || st.type === 'partial') {
                 cat = 'violator';
                 partial++;
             } else {
                 absent++;
             }
-            rows.push({ id: t.id, name: t.name || '—', group: t.group || '—', email, category: cat, label: st.label || (cat === 'present' ? 'حاضر' : cat === 'violator' ? 'مخالف فترة' : 'غائب') });
+
+            const rowObj = {
+                key,
+                id: t.id,
+                name: t.name || '—',
+                company: companyStr,
+                group: groupStr,
+                email,
+                category: cat,
+                label: exclInfo ? `مستثنى: ${exclInfo.reason}` : (st.label || (cat === 'present' ? 'حاضر' : cat === 'violator' ? 'مخالف فترة' : 'غائب')),
+                excludedReason: exclInfo ? (exclInfo.reason || 'إجازة / تكليف مؤقت') : '',
+                excludedAt: exclInfo ? (exclInfo.excludedAt || '') : ''
+            };
+            rows.push(rowObj);
+            rowsMap[key] = rowObj;
         });
-        return { total, present, partial, absent, issues: partial + absent, presentWithEmail, rows };
+
+        if (!ignoreFilters) {
+            avaRowsByKey = rowsMap;
+        }
+        return { total, present, partial, absent, excludedCount, issues: partial + absent, rows, rowsMap };
+    }
+
+    function updateAvaCampaignButtonsUI() {
+        const allPoolRows = getAvaSystemSummaryData(true).rowsMap;
+        Array.from(avaCampaignSelectedKeys).forEach(k => {
+            const r = allPoolRows[k];
+            if (!r || !r.email || r.category === 'excluded' || isEmailSentTodayInSite(r.email)) {
+                avaCampaignSelectedKeys.delete(k);
+            }
+        });
+        const count = avaCampaignSelectedKeys.size;
+        const sendBtn = document.getElementById('avaSysSendBulkBtn');
+        const clearBtn = document.getElementById('avaClearCampaignBtn');
+        if (sendBtn) {
+            sendBtn.textContent = `📧 إرسال الحملة للمحددين (${count})`;
+            sendBtn.disabled = (count === 0);
+        }
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', count === 0);
+            clearBtn.textContent = `🧹 تفريغ الحملة (${count})`;
+        }
+        const selectAllCb = document.getElementById('avaSysSelectAllCheckbox');
+        if (selectAllCb) {
+            const selectableCount = avaLastDisplayedSelectableKeys.length;
+            const checkedInView = avaLastDisplayedSelectableKeys.filter(k => avaCampaignSelectedKeys.has(k)).length;
+            selectAllCb.checked = selectableCount > 0 && checkedInView === selectableCount;
+            selectAllCb.indeterminate = checkedInView > 0 && checkedInView < selectableCount;
+        }
     }
 
     function renderAvaSystemSummary() {
-        const data = getAvaSystemSummaryData();
+        const data = getAvaSystemSummaryData(false);
         const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         setEl('avaSysTotal', data.total);
         setEl('avaSysPresent', data.present);
         setEl('avaSysPartial', data.partial);
         setEl('avaSysAbsent', data.absent);
         setEl('avaSysIssuesCount', data.issues);
-        setEl('avaSysPresentWithEmail', data.presentWithEmail);
+        setEl('avaSysExcludedCount', data.excludedCount);
+
         const box = document.getElementById('avaSystemPreviewBox');
         if (box) box.classList.toggle('hidden', !avaSysPreviewFilter);
+        ['issues', 'absent', 'violator', 'present', 'excluded'].forEach(tab => {
+            const btn = document.getElementById(`avaTabBtn-${tab}`);
+            if (btn) {
+                btn.classList.toggle('ring-2', avaSysPreviewFilter === tab);
+                btn.classList.toggle('ring-amber-400', avaSysPreviewFilter === tab);
+            }
+        });
         if (avaSysPreviewFilter) renderAvaSystemPreviewList(data.rows);
+        else updateAvaCampaignButtonsUI();
     }
     window.renderAvaSystemSummary = renderAvaSystemSummary;
 
@@ -11706,16 +11923,102 @@ ${details}
         }
         avaSysPreviewFilter = filter;
         box.classList.remove('hidden');
-        renderAvaSystemPreviewList();
+        renderAvaSystemSummary();
     }
     window.toggleAvaSystemPreview = toggleAvaSystemPreview;
+
+    function toggleAvaRowSelection(encodedKey, isChecked) {
+        const key = decodeURIComponent(encodedKey);
+        if (isChecked) avaCampaignSelectedKeys.add(key);
+        else avaCampaignSelectedKeys.delete(key);
+        updateAvaCampaignButtonsUI();
+    }
+    window.toggleAvaRowSelection = toggleAvaRowSelection;
+
+    function selectAllDisplayedAvaTrainees(selectFlag) {
+        avaLastDisplayedSelectableKeys.forEach(k => {
+            if (selectFlag) avaCampaignSelectedKeys.add(k);
+            else avaCampaignSelectedKeys.delete(k);
+        });
+        renderAvaSystemPreviewList();
+    }
+    window.selectAllDisplayedAvaTrainees = selectAllDisplayedAvaTrainees;
+
+    function clearAvaCampaignSelection() {
+        avaCampaignSelectedKeys.clear();
+        renderAvaSystemPreviewList();
+        if (typeof showToast === 'function') showToast('تم تفريغ تحديد حملة الرسائل', 'info');
+    }
+    window.clearAvaCampaignSelection = clearAvaCampaignSelection;
+
+    function openAvaExcludeModal(encodedKey) {
+        const key = decodeURIComponent(encodedKey);
+        const r = avaRowsByKey[key] || getAvaSystemSummaryData(true).rowsMap[key];
+        if (!r) return;
+        avaExcludeModalTargetKey = key;
+        const nameEl = document.getElementById('avaExcludeTraineeName');
+        const metaEl = document.getElementById('avaExcludeTraineeMeta');
+        const inputEl = document.getElementById('avaExcludeReasonInput');
+        if (nameEl) nameEl.textContent = r.name;
+        if (metaEl) metaEl.textContent = `${r.company} • ${r.group}${r.email ? ' • ' + r.email : ''}`;
+        if (inputEl && !inputEl.value.trim()) inputEl.value = 'إجازة / تكليف مؤقت خارج المعهد';
+        document.getElementById('avaExcludeModal')?.classList.remove('hidden');
+    }
+    window.openAvaExcludeModal = openAvaExcludeModal;
+
+    function closeAvaExcludeModal() {
+        avaExcludeModalTargetKey = null;
+        document.getElementById('avaExcludeModal')?.classList.add('hidden');
+    }
+    window.closeAvaExcludeModal = closeAvaExcludeModal;
+
+    function setAvaExcludePreset(reason) {
+        const inputEl = document.getElementById('avaExcludeReasonInput');
+        if (inputEl) inputEl.value = reason;
+    }
+    window.setAvaExcludePreset = setAvaExcludePreset;
+
+    function confirmAvaExcludeTrainee() {
+        if (!avaExcludeModalTargetKey) return;
+        const r = avaRowsByKey[avaExcludeModalTargetKey] || getAvaSystemSummaryData(true).rowsMap[avaExcludeModalTargetKey];
+        if (!r) return closeAvaExcludeModal();
+        const reason = String(document.getElementById('avaExcludeReasonInput')?.value || '').trim() || 'إجازة / تكليف مؤقت خارج المعهد';
+        const map = getAvaExcludedMap();
+        map[r.key] = {
+            key: r.key,
+            id: r.id,
+            name: r.name,
+            company: r.company,
+            group: r.group,
+            email: r.email,
+            reason,
+            excludedAt: getAvaTodayKey()
+        };
+        saveAvaExcludedMap(map);
+        avaCampaignSelectedKeys.delete(r.key);
+        closeAvaExcludeModal();
+        renderAvaSystemSummary();
+        if (typeof showToast === 'function') showToast(`🛡️ تم نقل (${r.name}) إلى القائمة المستثناة`, 'success');
+    }
+    window.confirmAvaExcludeTrainee = confirmAvaExcludeTrainee;
+
+    function restoreAvaExcludedTrainee(encodedKey) {
+        const key = decodeURIComponent(encodedKey);
+        const map = getAvaExcludedMap();
+        const name = map[key]?.name || 'المتدرب';
+        delete map[key];
+        saveAvaExcludedMap(map);
+        renderAvaSystemSummary();
+        if (typeof showToast === 'function') showToast(`↩️ تم إرجاع (${name}) من القائمة المستثناة`, 'info');
+    }
+    window.restoreAvaExcludedTrainee = restoreAvaExcludedTrainee;
 
     function exportAvaSystemIssuesExcel() {
         if (typeof XLSX === 'undefined') {
             if (typeof showToast === 'function') showToast('مكتبة التصدير غير جاهزة بعد', 'error');
             return;
         }
-        const rows = getAvaSystemSummaryData().rows.filter(r => r.category !== 'present');
+        const rows = getAvaSystemSummaryData(false).rows.filter(r => r.category === 'absent' || r.category === 'violator');
         if (rows.length === 0) {
             if (typeof showToast === 'function') showToast('لا يوجد غائبون أو مخالفون حالياً لتصديرهم', 'info');
             return;
@@ -11724,6 +12027,7 @@ ${details}
             '#': i + 1,
             'رقم الهوية': r.id || '',
             'الاسم': r.name,
+            'الشركة': r.company,
             'المجموعة': r.group,
             'الإيميل': r.email || '',
             'الحالة اليوم': r.category === 'violator' ? 'مخالف فترة' : 'غائب كامل'
@@ -11788,40 +12092,50 @@ ${details}
         };
     }
 
-    function sendSystemPreviewSingleAlert(idx) {
-        const target = avaLastPreviewAlerts[idx];
-        if (!target || !target.email) {
+    function sendSystemPreviewSingleAlert(encodedKey) {
+        const key = decodeURIComponent(encodedKey);
+        const r = avaRowsByKey[key] || getAvaSystemSummaryData(true).rowsMap[key];
+        if (!r || !r.email) {
             if (typeof showToast === 'function') showToast('لا يوجد بريد إلكتروني مسجل لهذا المتدرب', 'error');
             return;
         }
-        postAlertsToGas([target]);
+        postAlertsToGas([buildSystemAlertTarget(r)]);
     }
     window.sendSystemPreviewSingleAlert = sendSystemPreviewSingleAlert;
 
-    function sendSystemPreviewBulkAlerts() {
-        const valid = avaLastPreviewAlerts.filter(Boolean);
-        if (valid.length === 0) {
-            if (typeof showToast === 'function') showToast('لا يوجد غائبين أو مخالفين لديهم بريد إلكتروني في هذه القائمة', 'info');
+    function sendAvaCampaignSelectedAlerts() {
+        const allMap = getAvaSystemSummaryData(true).rowsMap;
+        const targets = [];
+        avaCampaignSelectedKeys.forEach(key => {
+            const r = allMap[key];
+            if (!r || !r.email || r.category === 'excluded' || isEmailSentTodayInSite(r.email)) return;
+            targets.push(buildSystemAlertTarget(r));
+        });
+        if (targets.length === 0) {
+            if (typeof showToast === 'function') showToast('اختر متدرباً واحداً على الأقل بعلامة ✓ لإرساله في الحملة', 'info');
             return;
         }
-        postAlertsToGas(valid);
+        postAlertsToGas(targets);
     }
-    window.sendSystemPreviewBulkAlerts = sendSystemPreviewBulkAlerts;
+    window.sendAvaCampaignSelectedAlerts = sendAvaCampaignSelectedAlerts;
 
     function renderAvaSystemPreviewList(precomputedRows = null) {
         const tbody = document.getElementById('avaSystemPreviewBody');
         const titleEl = document.getElementById('avaSystemPreviewTitle');
-        const bulkBtn = document.getElementById('avaSysSendBulkBtn');
         if (!tbody || !avaSysPreviewFilter) return;
-        const rows = precomputedRows || getAvaSystemSummaryData().rows;
+        const rows = precomputedRows || getAvaSystemSummaryData(false).rows;
         const q = String(document.getElementById('avaSystemPreviewSearch')?.value || '').trim().toLowerCase();
         const filtered = rows.filter(r => {
             if (avaSysPreviewFilter === 'issues') {
-                if (r.category === 'present') return false;
-            } else if (avaSysPreviewFilter !== 'ALL' && r.category !== avaSysPreviewFilter) {
+                if (r.category !== 'absent' && r.category !== 'violator') return false;
+            } else if (avaSysPreviewFilter === 'excluded') {
+                if (r.category !== 'excluded') return false;
+            } else if (avaSysPreviewFilter === 'ALL') {
+                // يشمل جميع الحالات في النطاق المختار
+            } else if (r.category !== avaSysPreviewFilter) {
                 return false;
             }
-            if (q && !r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q) && !String(r.group).toLowerCase().includes(q)) return false;
+            if (q && !r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q) && !String(r.group).toLowerCase().includes(q) && !String(r.company).toLowerCase().includes(q)) return false;
             return true;
         });
         const titles = {
@@ -11829,46 +12143,66 @@ ${details}
             ALL: 'جميع متدربي النظام',
             present: 'الحاضرون اليوم في النظام',
             violator: 'المخالفون (فترة واحدة) في النظام',
-            absent: 'الغائبون اليوم في النظام'
+            absent: 'الغائبون اليوم في النظام',
+            excluded: 'القائمة المستثناة (إجازة / تكليف مؤقت)'
         };
         if (titleEl) titleEl.textContent = `${titles[avaSysPreviewFilter] || 'تفاصيل النظام'} (${filtered.length})`;
 
-        avaLastPreviewAlerts = [];
+        avaLastDisplayedSelectableKeys = [];
         const sliced = filtered.slice(0, 1000);
         tbody.innerHTML = sliced.map(r => {
-            const badge = r.category === 'present'
-                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">حاضر</span>'
-                : (r.category === 'violator'
-                    ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black">مخالف فترة</span>'
-                    : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">غائب</span>');
-            let act = '<span class="text-emerald-600 font-bold">—</span>';
-            if (r.category !== 'present') {
-                const attendBtn = `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
-                let emailBtn = '<span class="text-[10px] text-slate-400 font-bold">بدون إيميل</span>';
-                if (r.email) {
-                    if (isEmailSentTodayInSite(r.email)) {
-                        emailBtn = `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-black">✓ تم الإرسال</span>`;
-                    } else {
-                        const alertIdx = avaLastPreviewAlerts.length;
-                        avaLastPreviewAlerts.push(buildSystemAlertTarget(r));
-                        emailBtn = `<button type="button" onclick="sendSystemPreviewSingleAlert(${alertIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black cursor-pointer">📧 إرسال إيميل</button>`;
-                    }
-                }
-                act = `<div class="inline-flex items-center justify-center gap-1.5 flex-wrap">${attendBtn}${emailBtn}</div>`;
+            const encKey = encodeURIComponent(r.key);
+            const alreadySent = r.email && isEmailSentTodayInSite(r.email);
+            const isSelectable = Boolean(r.email && r.category !== 'excluded' && r.category !== 'present' && !alreadySent);
+            if (isSelectable) avaLastDisplayedSelectableKeys.push(r.key);
+
+            const isChecked = avaCampaignSelectedKeys.has(r.key);
+            const checkboxHtml = isSelectable
+                ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvaRowSelection('${encKey}', this.checked)" class="w-4 h-4 accent-amber-500 cursor-pointer rounded">`
+                : `<span class="text-slate-300">—</span>`;
+
+            let badge = '';
+            if (r.category === 'excluded') {
+                badge = `<span class="inline-block px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200 font-black">🛡️ ${escapeHtml(r.excludedReason || 'مستثنى')}</span>`;
+            } else if (r.category === 'present') {
+                badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">حاضر</span>';
+            } else if (r.category === 'violator') {
+                badge = '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black">مخالف فترة</span>';
+            } else {
+                badge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">غائب</span>';
             }
-            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                <td class="p-2 font-black text-slate-900 dark:text-white">${escapeHtml(r.name)}</td>
-                <td class="p-2 text-slate-600 dark:text-slate-300">${escapeHtml(r.group)}</td>
+
+            let act = '';
+            if (r.category === 'excluded') {
+                act = `<button type="button" onclick="restoreAvaExcludedTrainee('${encKey}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer">↩️ إرجاع للقائمة</button>`;
+            } else {
+                const attendBtn = r.category === 'present'
+                    ? ''
+                    : `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
+                let emailBtn = '';
+                if (r.category !== 'present') {
+                    if (!r.email) emailBtn = '<span class="text-[10px] text-slate-400 font-bold">بدون إيميل</span>';
+                    else if (alreadySent) emailBtn = `<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-black">✓ تم الإرسال</span>`;
+                    else emailBtn = `<button type="button" onclick="sendSystemPreviewSingleAlert('${encKey}')" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black cursor-pointer">📧 إرسال</button>`;
+                }
+                const exclBtn = `<button type="button" onclick="openAvaExcludeModal('${encKey}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-black cursor-pointer" title="نقل إلى القائمة المستثناة (إجازة / تكليف مؤقت)">🛡️ استثناء</button>`;
+                act = `<div class="inline-flex items-center justify-center gap-1 flex-wrap">${attendBtn}${emailBtn}${exclBtn}</div>`;
+            }
+
+            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 ${isChecked ? 'bg-amber-50/50 dark:bg-amber-950/20' : ''}">
+                <td class="p-2 text-center">${checkboxHtml}</td>
+                <td class="p-2">
+                    <div class="font-black text-slate-900 dark:text-white">${escapeHtml(r.name)}</div>
+                    <div class="text-[10px] text-slate-400 font-bold">${escapeHtml(r.company)}</div>
+                </td>
+                <td class="p-2 text-slate-700 dark:text-slate-300 font-bold">${escapeHtml(r.group)}</td>
                 <td class="p-2 font-mono text-slate-500">${escapeHtml(r.email || 'بدون إيميل')}</td>
                 <td class="p-2 text-center">${badge}</td>
                 <td class="p-2 text-center">${act}</td>
             </tr>`;
-        }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 font-bold">لا توجد نتائج مطابقة</td></tr>';
+        }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400 font-bold">لا توجد نتائج مطابقة</td></tr>';
 
-        if (bulkBtn) {
-            bulkBtn.classList.toggle('hidden', avaLastPreviewAlerts.length === 0);
-            bulkBtn.textContent = `📧 إرسال إيميل للمعروضين (${avaLastPreviewAlerts.length})`;
-        }
+        updateAvaCampaignButtonsUI();
     }
     window.renderAvaSystemPreviewList = renderAvaSystemPreviewList;
 
@@ -12194,6 +12528,12 @@ ${details}
             }
 
             markEmailsSentInSite(targets);
+            const sentEmailSet = new Set(targets.map(t => String(t?.email || '').trim().toLowerCase()).filter(Boolean));
+            const allRowsMap = getAvaSystemSummaryData(true).rowsMap;
+            Array.from(avaCampaignSelectedKeys).forEach(k => {
+                const em = String(allRowsMap[k]?.email || '').trim().toLowerCase();
+                if (em && sentEmailSet.has(em)) avaCampaignSelectedKeys.delete(k);
+            });
             if (statusEl) {
                 statusEl.textContent = `✅ تم إرسال ${totalSent} إنذار بريد إلكتروني بنجاح`;
             }
@@ -12216,7 +12556,7 @@ ${details}
             }
         } finally {
             if (sendAllBtn) sendAllBtn.disabled = false;
-            if (bulkPreviewBtn) bulkPreviewBtn.disabled = false;
+            if (bulkPreviewBtn) bulkPreviewBtn.disabled = (avaCampaignSelectedKeys.size === 0);
         }
     }
 
