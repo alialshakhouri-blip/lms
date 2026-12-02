@@ -6702,25 +6702,48 @@
                     <span id="avaGasSyncStatus" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">بانتظار المزامنة مع Google Sheet...</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                    <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                    <button type="button" onclick="toggleAvaSystemPreview('ALL')" class="bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
                         <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">إجمالي النظام</span>
                         <span id="avaSysTotal" class="text-base font-black font-mono text-slate-900 dark:text-white">0</span>
-                    </div>
-                    <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">حاضر اليوم</span>
+                    </button>
+                    <button type="button" onclick="toggleAvaSystemPreview('present')" class="bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
+                        <span class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">حاضر اليوم ▾</span>
                         <span id="avaSysPresent" class="text-base font-black font-mono text-emerald-700 dark:text-emerald-300">0</span>
-                    </div>
-                    <div class="bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-orange-800 dark:text-orange-300">مخالف فترة</span>
+                    </button>
+                    <button type="button" onclick="toggleAvaSystemPreview('violator')" class="bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
+                        <span class="text-[11px] font-bold text-orange-800 dark:text-orange-300">مخالف فترة ▾</span>
                         <span id="avaSysPartial" class="text-base font-black font-mono text-orange-700 dark:text-orange-300">0</span>
-                    </div>
-                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-rose-800 dark:text-rose-300">غائب اليوم</span>
+                    </button>
+                    <button type="button" onclick="toggleAvaSystemPreview('absent')" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition text-right">
+                        <span class="text-[11px] font-bold text-rose-800 dark:text-rose-300">غائب اليوم ▾</span>
                         <span id="avaSysAbsent" class="text-base font-black font-mono text-rose-700 dark:text-rose-300">0</span>
-                    </div>
+                    </button>
                     <div class="bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between col-span-2 sm:col-span-1">
                         <span class="text-[11px] font-bold text-sky-800 dark:text-sky-300">حاضرون بإيميل</span>
                         <span id="avaSysPresentWithEmail" class="text-base font-black font-mono text-sky-700 dark:text-sky-300">0</span>
+                    </div>
+                </div>
+                <div id="avaSystemPreviewBox" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="avaSystemPreviewTitle" class="text-xs font-black text-slate-800 dark:text-slate-200">تفاصيل النظام</span>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="avaSystemPreviewSearch" oninput="renderAvaSystemPreviewList()" placeholder="بحث بالاسم أو الإيميل..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-bold outline-none">
+                            <button type="button" onclick="toggleAvaSystemPreview(null)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">إغلاق</button>
+                        </div>
+                    </div>
+                    <div class="max-h-60 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-2xl">
+                        <table class="w-full text-right text-[11px] border-collapse">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">الاسم</th>
+                                    <th class="p-2.5">المجموعة</th>
+                                    <th class="p-2.5">الإيميل</th>
+                                    <th class="p-2.5 text-center">الحالة بالنظام</th>
+                                    <th class="p-2.5 text-center">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="avaSystemPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -11613,7 +11636,9 @@ ${details}
         }
     }
 
-    function renderAvaSystemSummary() {
+    let avaSysPreviewFilter = null;
+
+    function getAvaSystemSummaryData() {
         const sel = document.getElementById('avaGroupFilterSelect');
         const selectedGroup = sel ? (sel.value || 'ALL') : 'ALL';
         const list = (typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0)
@@ -11623,31 +11648,89 @@ ${details}
             ? getInitialDayIndex()
             : ((typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0);
 
+        const rows = [];
         let total = 0, present = 0, partial = 0, absent = 0, presentWithEmail = 0;
         list.forEach(t => {
             if (!t) return;
             if (selectedGroup !== 'ALL' && String(t.group || '').trim() !== selectedGroup) return;
             total++;
             const dayChecks = t.weeklyAttendance ? t.weeklyAttendance[todayIdx] : [false, false, false, false];
-            const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent' };
+            const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent', label: 'غائب' };
+            const email = resolveTraineeEmailForGas(t);
+            let cat = 'absent';
             if (st.type === 'present') {
+                cat = 'present';
                 present++;
-                if (resolveTraineeEmailForGas(t)) presentWithEmail++;
-            } else if (st.type === 'partial') {
+                if (email) presentWithEmail++;
+            } else if (st.type === 'violator' || st.type === 'partial') {
+                cat = 'violator';
                 partial++;
             } else {
                 absent++;
             }
+            rows.push({ id: t.id, name: t.name || '—', group: t.group || '—', email, category: cat, label: st.label || (cat === 'present' ? 'حاضر' : cat === 'violator' ? 'مخالف فترة' : 'غائب') });
         });
+        return { total, present, partial, absent, presentWithEmail, rows };
+    }
 
+    function renderAvaSystemSummary() {
+        const data = getAvaSystemSummaryData();
         const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setEl('avaSysTotal', total);
-        setEl('avaSysPresent', present);
-        setEl('avaSysPartial', partial);
-        setEl('avaSysAbsent', absent);
-        setEl('avaSysPresentWithEmail', presentWithEmail);
+        setEl('avaSysTotal', data.total);
+        setEl('avaSysPresent', data.present);
+        setEl('avaSysPartial', data.partial);
+        setEl('avaSysAbsent', data.absent);
+        setEl('avaSysPresentWithEmail', data.presentWithEmail);
+        if (avaSysPreviewFilter) renderAvaSystemPreviewList(data.rows);
     }
     window.renderAvaSystemSummary = renderAvaSystemSummary;
+
+    function toggleAvaSystemPreview(filter) {
+        const box = document.getElementById('avaSystemPreviewBox');
+        if (!box) return;
+        if (!filter || avaSysPreviewFilter === filter) {
+            avaSysPreviewFilter = null;
+            box.classList.add('hidden');
+            return;
+        }
+        avaSysPreviewFilter = filter;
+        box.classList.remove('hidden');
+        renderAvaSystemPreviewList();
+    }
+    window.toggleAvaSystemPreview = toggleAvaSystemPreview;
+
+    function renderAvaSystemPreviewList(precomputedRows = null) {
+        const tbody = document.getElementById('avaSystemPreviewBody');
+        const titleEl = document.getElementById('avaSystemPreviewTitle');
+        if (!tbody || !avaSysPreviewFilter) return;
+        const rows = precomputedRows || getAvaSystemSummaryData().rows;
+        const q = String(document.getElementById('avaSystemPreviewSearch')?.value || '').trim().toLowerCase();
+        const filtered = rows.filter(r => {
+            if (avaSysPreviewFilter !== 'ALL' && r.category !== avaSysPreviewFilter) return false;
+            if (q && !r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q) && !String(r.group).toLowerCase().includes(q)) return false;
+            return true;
+        });
+        const titles = { ALL: 'جميع متدربي النظام', present: 'الحاضرون اليوم في النظام', violator: 'المخالفون (فترة واحدة) في النظام', absent: 'الغائبون اليوم في النظام' };
+        if (titleEl) titleEl.textContent = `${titles[avaSysPreviewFilter] || 'تفاصيل النظام'} (${filtered.length})`;
+        tbody.innerHTML = filtered.slice(0, 200).map(r => {
+            const badge = r.category === 'present'
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">حاضر</span>'
+                : (r.category === 'violator'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black">مخالف فترة</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">غائب</span>');
+            const act = r.category === 'present'
+                ? '<span class="text-emerald-600 font-bold">—</span>'
+                : `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
+            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-2 font-black text-slate-900 dark:text-white">${escapeHtml(r.name)}</td>
+                <td class="p-2 text-slate-600 dark:text-slate-300">${escapeHtml(r.group)}</td>
+                <td class="p-2 font-mono text-slate-500">${escapeHtml(r.email || 'بدون إيميل')}</td>
+                <td class="p-2 text-center">${badge}</td>
+                <td class="p-2 text-center">${act}</td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 font-bold">لا توجد نتائج مطابقة</td></tr>';
+    }
+    window.renderAvaSystemPreviewList = renderAvaSystemPreviewList;
 
     async function syncAttendanceAndGasFromAlertsTab() {
         const btn = document.getElementById('avaSyncSendBtn');
@@ -22383,6 +22466,11 @@ ${details}
         const dirLbl = document.getElementById('directoryCountLabel');
 
         if (dirLbl) dirLbl.innerText = `${dirCount} رقم مسجل ومطابق`;
+
+        if (typeof renderAvaSystemSummary === 'function' && !document.getElementById('tab-absenceViolationAlerts')?.classList.contains('hidden')) {
+            if (typeof populateAvaGroupDropdown === 'function') populateAvaGroupDropdown();
+            renderAvaSystemSummary();
+        }
 
         const attTabEl = document.getElementById('tab-attendance');
         const isAttTabVisible = Boolean(attTabEl && !attTabEl.classList.contains('hidden'));
