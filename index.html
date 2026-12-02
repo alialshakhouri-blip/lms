@@ -6692,16 +6692,53 @@
                 </div>
             </div>
 
+            <!-- Live System Attendance Summary Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h3 class="text-xs md:text-sm font-black text-slate-900 dark:text-white">حالة التحضير اليوم في النظام (حسب المجموعة المختارة)</h3>
+                    </div>
+                    <span id="avaGasSyncStatus" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">بانتظار المزامنة مع Google Sheet...</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">إجمالي النظام</span>
+                        <span id="avaSysTotal" class="text-base font-black font-mono text-slate-900 dark:text-white">0</span>
+                    </div>
+                    <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">حاضر اليوم</span>
+                        <span id="avaSysPresent" class="text-base font-black font-mono text-emerald-700 dark:text-emerald-300">0</span>
+                    </div>
+                    <div class="bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-orange-800 dark:text-orange-300">مخالف فترة</span>
+                        <span id="avaSysPartial" class="text-base font-black font-mono text-orange-700 dark:text-orange-300">0</span>
+                    </div>
+                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-rose-800 dark:text-rose-300">غائب اليوم</span>
+                        <span id="avaSysAbsent" class="text-base font-black font-mono text-rose-700 dark:text-rose-300">0</span>
+                    </div>
+                    <div class="bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between col-span-2 sm:col-span-1">
+                        <span class="text-[11px] font-bold text-sky-800 dark:text-sky-300">حاضرون بإيميل</span>
+                        <span id="avaSysPresentWithEmail" class="text-base font-black font-mono text-sky-700 dark:text-sky-300">0</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Controls Toolbar -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div class="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
-                    <div class="flex-1 max-w-xs">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 flex-wrap">
+                    <div class="flex-1 min-w-[200px] max-w-xs">
                         <label for="avaGroupFilterSelect" class="block text-xs font-black text-slate-700 dark:text-slate-300 mb-1.5">تصفية حسب المجموعة:</label>
-                        <select id="avaGroupFilterSelect" onchange="fetchAbsenceViolationAlerts()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
+                        <select id="avaGroupFilterSelect" onchange="renderAvaSystemSummary(); fetchAbsenceViolationAlerts();" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none">
                             <option value="ALL">جميع المجموعات (ALL)</option>
                         </select>
                     </div>
-                    <button type="button" id="avaRefreshBtn" onclick="fetchAbsenceViolationAlerts()" class="bg-[#0F2942] hover:bg-[#1E3A8A] text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" id="avaSyncSendBtn" onclick="syncAttendanceAndGasFromAlertsTab()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
+                        <span id="avaSyncSendIcon">🚀</span>
+                        <span>سحب الحضور وإرسال الحاضرين لـ Google Sheet</span>
+                    </button>
+                    <button type="button" id="avaRefreshBtn" onclick="renderAvaSystemSummary(); fetchAbsenceViolationAlerts();" class="bg-[#0F2942] hover:bg-[#1E3A8A] text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
                         <span id="avaRefreshIcon">🔄</span>
                         <span>تحديث القائمة</span>
                     </button>
@@ -11485,6 +11522,13 @@ ${details}
     // ABSENCE & VIOLATIONS ALERTS (إدارة إنذارات الغياب والمخالفات - GAS)
     // ===================================================================
     const GAS_ALERTS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw1AAS_JXez0BXZGw0LvH6-h8xZs5tVEHGMdH0Uy3Wn6vIWU6Bp0WmJE6Q1uMkn9QgK/exec';
+    function getGasEndpointUrl() {
+        try {
+            const host = String(window.location.hostname || '').toLowerCase();
+            if (host.endsWith('vercel.app')) return '/api/gas-proxy';
+        } catch (e) {}
+        return 'https://attendance-app120.vercel.app/api/gas-proxy';
+    }
     let avaCurrentItems = [];
     let avaIsLoading = false;
 
@@ -11520,12 +11564,13 @@ ${details}
 
         const traineeEmail = resolveTraineeEmailForGas(trainee || { id: cleanId });
         try {
-            await fetch(GAS_ALERTS_WEBHOOK_URL, {
+            const res = await fetch(getGasEndpointUrl(), {
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action: 'attend', email: traineeEmail })
             });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
         } catch (err) {
             console.warn('GAS attend POST error:', err);
         }
@@ -11568,14 +11613,78 @@ ${details}
         }
     }
 
+    function renderAvaSystemSummary() {
+        const sel = document.getElementById('avaGroupFilterSelect');
+        const selectedGroup = sel ? (sel.value || 'ALL') : 'ALL';
+        const list = (typeof trainees !== 'undefined' && Array.isArray(trainees) && trainees.length > 0)
+            ? trainees
+            : ((typeof getUnifiedTraineesPool === 'function') ? getUnifiedTraineesPool() : []);
+        const todayIdx = (typeof getInitialDayIndex === 'function')
+            ? getInitialDayIndex()
+            : ((typeof activeDayIndex !== 'undefined') ? activeDayIndex : 0);
+
+        let total = 0, present = 0, partial = 0, absent = 0, presentWithEmail = 0;
+        list.forEach(t => {
+            if (!t) return;
+            if (selectedGroup !== 'ALL' && String(t.group || '').trim() !== selectedGroup) return;
+            total++;
+            const dayChecks = t.weeklyAttendance ? t.weeklyAttendance[todayIdx] : [false, false, false, false];
+            const st = (typeof calculateStatus === 'function') ? calculateStatus(dayChecks, t) : { type: 'absent' };
+            if (st.type === 'present') {
+                present++;
+                if (resolveTraineeEmailForGas(t)) presentWithEmail++;
+            } else if (st.type === 'partial') {
+                partial++;
+            } else {
+                absent++;
+            }
+        });
+
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setEl('avaSysTotal', total);
+        setEl('avaSysPresent', present);
+        setEl('avaSysPartial', partial);
+        setEl('avaSysAbsent', absent);
+        setEl('avaSysPresentWithEmail', presentWithEmail);
+    }
+    window.renderAvaSystemSummary = renderAvaSystemSummary;
+
+    async function syncAttendanceAndGasFromAlertsTab() {
+        const btn = document.getElementById('avaSyncSendBtn');
+        const icon = document.getElementById('avaSyncSendIcon');
+        const statusEl = document.getElementById('avaGasSyncStatus');
+        if (btn) btn.disabled = true;
+        if (icon) icon.textContent = '⏳';
+        if (statusEl) statusEl.textContent = 'جاري سحب الحضور من Google Sheet وإرسال الحاضرين...';
+
+        try {
+            if (typeof syncLiveAttendanceFromGoogleSheets === 'function') {
+                await syncLiveAttendanceFromGoogleSheets(false);
+            } else {
+                await syncPresentTraineesBatchToGas(null, true);
+            }
+            renderAvaSystemSummary();
+        } catch (err) {
+            console.error('syncAttendanceAndGasFromAlertsTab error:', err);
+            if (typeof showToast === 'function') {
+                showToast('حدث خطأ أثناء المزامنة والإرسال: ' + (err.message || ''), 'error');
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+            if (icon) icon.textContent = '🚀';
+        }
+    }
+    window.syncAttendanceAndGasFromAlertsTab = syncAttendanceAndGasFromAlertsTab;
+
     function initAbsenceViolationAlertsTab() {
         populateAvaGroupDropdown();
+        renderAvaSystemSummary();
         fetchAbsenceViolationAlerts(true);
     }
     window.initAbsenceViolationAlertsTab = initAbsenceViolationAlertsTab;
 
-    async function fetchAbsenceViolationAlerts(isSilent = false) {
-        if (avaIsLoading) return;
+    async function fetchAbsenceViolationAlerts(isSilent = false, force = false) {
+        if (avaIsLoading && !force) return;
         const sel = document.getElementById('avaGroupFilterSelect');
         const selectedGroup = sel ? (sel.value || 'ALL') : 'ALL';
         const tbody = document.getElementById('avaTableBody');
@@ -11585,6 +11694,7 @@ ${details}
         avaIsLoading = true;
         if (refreshBtn) refreshBtn.disabled = true;
         if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        renderAvaSystemSummary();
         if (tbody && avaCurrentItems.length === 0) {
             tbody.innerHTML = `
                 <tr>
@@ -11599,10 +11709,11 @@ ${details}
         }
 
         try {
-            const url = `${GAS_ALERTS_WEBHOOK_URL}?group=${encodeURIComponent(selectedGroup)}`;
+            const url = `${getGasEndpointUrl()}?group=${encodeURIComponent(selectedGroup)}`;
             const res = await fetch(url, { method: 'GET', redirect: 'follow' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
+            if (data && data.error) throw new Error(data.error);
             const rawList = Array.isArray(data)
                 ? data
                 : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.items) ? data.items : (Array.isArray(data?.rows) ? data.rows : [])));
@@ -11736,7 +11847,8 @@ ${details}
         }).join('');
     }
 
-    async function syncPresentTraineesBatchToGas(traineeList = null) {
+    async function syncPresentTraineesBatchToGas(traineeList = null, showFeedback = false) {
+        const statusEl = document.getElementById('avaGasSyncStatus');
         try {
             const list = Array.isArray(traineeList) ? traineeList : (typeof trainees !== 'undefined' && Array.isArray(trainees) ? trainees : []);
             const todayIdx = (typeof getInitialDayIndex === 'function')
@@ -11766,7 +11878,9 @@ ${details}
                 });
             });
 
-            const res = await fetch(GAS_ALERTS_WEBHOOK_URL, {
+            if (statusEl) statusEl.textContent = `⏳ جاري إرسال ${records.length} حاضر إلى Google Sheet...`;
+
+            const res = await fetch(getGasEndpointUrl(), {
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -11775,16 +11889,33 @@ ${details}
                     records: records
                 })
             });
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
+            const resText = await res.text();
+            let resJson = null;
+            try { resJson = JSON.parse(resText); } catch (e) {}
+            if (!res.ok || (resJson && resJson.error)) {
+                throw new Error((resJson && resJson.error) ? resJson.error : `HTTP ${res.status}`);
             }
-            console.log(`✅ [GAS sync_batch] Sent ${records.length} present records (${todayDate} ${nowTime}).`);
+
+            console.log(`✅ [GAS sync_batch] Sent ${records.length} present records (${todayDate} ${nowTime}).`, resJson || resText);
+            if (statusEl) {
+                statusEl.textContent = `✅ تم إرسال ${records.length} متدرب حاضر إلى Google Sheet (${nowTime})`;
+            }
+            if (typeof renderAvaSystemSummary === 'function') renderAvaSystemSummary();
+            if (showFeedback && typeof showToast === 'function') {
+                showToast(`📤 تم إرسال ${records.length} متدرب حاضر إلى Google Sheet وتحديث الإنذارات`, 'success');
+            }
 
             // تحديث جدول إدارة إنذارات الغياب والمخالفات تلقائياً بعد نجاح المزامنة
-            await fetchAbsenceViolationAlerts(true);
+            await fetchAbsenceViolationAlerts(true, true);
             return true;
         } catch (err) {
             console.warn('syncPresentTraineesBatchToGas warning:', err);
+            if (statusEl) {
+                statusEl.textContent = `⚠️ تعذر إرسال الحاضرين إلى Google Sheet: ${err.message || 'خطأ في الاتصال'}`;
+            }
+            if (showFeedback && typeof showToast === 'function') {
+                showToast(`تعذر إرسال بيانات الحاضرين إلى Google Sheet: ${err.message || 'خطأ في الاتصال'}`, 'error');
+            }
             return false;
         }
     }
@@ -11799,20 +11930,23 @@ ${details}
         }
 
         try {
-            const res = await fetch(GAS_ALERTS_WEBHOOK_URL, {
+            const res = await fetch(getGasEndpointUrl(), {
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action: 'send_alerts', targets })
             });
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
+            const resText = await res.text();
+            let resJson = null;
+            try { resJson = JSON.parse(resText); } catch (e) {}
+            if (!res.ok || (resJson && resJson.error)) {
+                throw new Error((resJson && resJson.error) ? resJson.error : `HTTP ${res.status}`);
             }
 
             if (typeof showToast === 'function') {
                 showToast(`✅ تم إرسال الإنذارات (${targets.length}) بنجاح، جاري تحديث الجدول...`, 'success');
             }
-            await fetchAbsenceViolationAlerts(true);
+            await fetchAbsenceViolationAlerts(true, true);
         } catch (err) {
             console.error('postAlertsToGas error:', err);
             if (sendAllBtn) sendAllBtn.disabled = false;
@@ -20837,7 +20971,7 @@ ${details}
             }
 
             if (typeof syncPresentTraineesBatchToGas === 'function') {
-                syncPresentTraineesBatchToGas(trainees).catch(() => {});
+                await syncPresentTraineesBatchToGas(trainees, !isSilent);
             }
 
         } catch(e) {
@@ -21095,7 +21229,7 @@ ${details}
             showToast(`✅ تم تحديث كشف التحضير واحتساب نسب الحضور بنجاح! تم استيراد ${trainees.length} متدرب. (المزامنة القادمة بعد 10 دقائق)`, 'success');
 
             if (typeof syncPresentTraineesBatchToGas === 'function') {
-                syncPresentTraineesBatchToGas(trainees).catch(() => {});
+                await syncPresentTraineesBatchToGas(trainees, true);
             }
 
         } catch (err) {
