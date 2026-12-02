@@ -6736,6 +6736,7 @@
                             <input type="text" id="avaSystemPreviewSearch" oninput="renderAvaSystemPreviewList()" placeholder="بحث بالاسم أو الإيميل..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-bold outline-none">
                             <button type="button" onclick="exportAvaSystemIssuesExcel()" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">📥 تصدير Excel</button>
                             <button type="button" id="avaSysSendBulkBtn" onclick="sendSystemPreviewBulkAlerts()" class="hidden text-[11px] font-black px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer transition disabled:opacity-50">📧 إرسال إيميل للمعروضين</button>
+                            <button type="button" id="avaSysOpenGmailModalBtn" onclick="openBulkDirectEmailModalFromPreview()" class="hidden text-[11px] font-black px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer transition">✉️ فتح نافذة Gmail / البريد</button>
                             <button type="button" onclick="toggleAvaSystemPreview(null)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">طيّ</button>
                         </div>
                     </div>
@@ -11965,6 +11966,16 @@ ${details}
     }
     window.sendSystemPreviewBulkAlerts = sendSystemPreviewBulkAlerts;
 
+    function openBulkDirectEmailModalFromPreview() {
+        const valid = avaLastPreviewAlerts.filter(Boolean);
+        if (valid.length === 0) {
+            if (typeof showToast === 'function') showToast('لا يوجد غائبين أو مخالفين لديهم بريد إلكتروني في هذه القائمة', 'info');
+            return;
+        }
+        openAvaDirectEmailModal(valid, 'جاهز للإرسال مباشرة من واجهة الموقع عبر Gmail أو تطبيق البريد:');
+    }
+    window.openBulkDirectEmailModalFromPreview = openBulkDirectEmailModalFromPreview;
+
     function renderAvaSystemPreviewList(precomputedRows = null) {
         const tbody = document.getElementById('avaSystemPreviewBody');
         const titleEl = document.getElementById('avaSystemPreviewTitle');
@@ -12025,6 +12036,10 @@ ${details}
         if (bulkBtn) {
             bulkBtn.classList.toggle('hidden', avaLastPreviewAlerts.length === 0);
             bulkBtn.textContent = `📧 إرسال إيميل للمعروضين (${avaLastPreviewAlerts.length})`;
+        }
+        const gmailBtn = document.getElementById('avaSysOpenGmailModalBtn');
+        if (gmailBtn) {
+            gmailBtn.classList.toggle('hidden', avaLastPreviewAlerts.length === 0);
         }
     }
     window.renderAvaSystemPreviewList = renderAvaSystemPreviewList;
