@@ -6814,6 +6814,60 @@
                     </table>
                 </div>
             </div>
+
+            <!-- In-Site Direct Email Composer Modal -->
+            <div id="avaDirectEmailModal" class="hidden fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAvaDirectEmailModal()">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden">
+                    <div class="px-5 py-4 bg-gradient-to-r from-slate-950 via-[#0F2942] to-slate-900 text-white flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-base">📧</span>
+                            <div>
+                                <h3 class="font-black text-sm">إرسال إشعار البريد الإلكتروني من واجهة الموقع</h3>
+                                <p id="avaEmailModalSubtitle" class="text-[11px] text-amber-200 font-bold">جاهز للإرسال الفوري للمتدرب</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeAvaDirectEmailModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs cursor-pointer">✕</button>
+                    </div>
+                    <div class="p-5 space-y-3.5 text-xs">
+                        <div id="avaEmailModalNotice" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-bold text-[11px]"></div>
+                        <div>
+                            <label class="block font-black text-slate-700 dark:text-slate-300 mb-1">البريد الإلكتروني للمستلم / المستلمين:</label>
+                            <input type="text" id="avaEmailModalTo" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-amber-500" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block font-black text-slate-700 dark:text-slate-300 mb-1">عنوان الرسالة:</label>
+                            <input type="text" id="avaEmailModalSubject" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block font-black text-slate-700 dark:text-slate-300 mb-1">نص الإنذار الرسمي (قابل للتعديل):</label>
+                            <textarea id="avaEmailModalBody" rows="7" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-amber-500 leading-relaxed"></textarea>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="launchAvaGmailCompose()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs cursor-pointer transition shadow-sm flex items-center gap-1.5">
+                                    <span>📨</span>
+                                    <span>إرسال عبر Gmail مباشرة</span>
+                                </button>
+                                <button type="button" onclick="launchAvaMailtoCompose()" class="px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#1E3A8A] text-white font-black text-xs cursor-pointer transition shadow-sm flex items-center gap-1.5">
+                                    <span>✉️</span>
+                                    <span>فتح تطبيق البريد</span>
+                                </button>
+                                <button type="button" onclick="copyAvaEmailContent()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-black text-xs cursor-pointer transition">
+                                    📋 نسخ النص والإيميل
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="confirmAvaModalMarkedSent()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs cursor-pointer transition">
+                                    ✓ تثبيت "تم الإرسال"
+                                </button>
+                                <button type="button" onclick="closeAvaDirectEmailModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer">
+                                    إغلاق
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ==================== TAB: UNIFIED FORMS HUB (مركز النماذج الموحد) ==================== -->
@@ -11737,6 +11791,141 @@ ${details}
     }
     window.exportAvaSystemIssuesExcel = exportAvaSystemIssuesExcel;
 
+    let avaModalPendingTargets = [];
+
+    function getAvaTodayKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getAvaSentTodaySet() {
+        try {
+            const raw = localStorage.getItem('ava_sent_today_' + getAvaTodayKey());
+            const arr = raw ? JSON.parse(raw) : [];
+            return new Set(Array.isArray(arr) ? arr.map(e => String(e).trim().toLowerCase()) : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function isEmailSentTodayInSite(email) {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!clean) return false;
+        return getAvaSentTodaySet().has(clean);
+    }
+
+    function markEmailsSentInSite(targets) {
+        const s = getAvaSentTodaySet();
+        (targets || []).forEach(t => {
+            const clean = String(t?.email || '').trim().toLowerCase();
+            if (clean) s.add(clean);
+        });
+        try {
+            localStorage.setItem('ava_sent_today_' + getAvaTodayKey(), JSON.stringify(Array.from(s)));
+        } catch (e) {}
+    }
+
+    function buildDefaultAlertEmailText(targets) {
+        const todayStr = getAvaTodayKey();
+        if (targets.length === 1) {
+            const t = targets[0];
+            return {
+                subject: `${t.issueType || 'إشعار غياب / مخالفة'} - ${todayStr}`,
+                body: `السلام عليكم ورحمة الله وبركاته،\n\nالأخ المتدرب / ${t.name || 'المتدرب'} (المجموعة: ${t.group || '—'})\n\nنود إشعاركم بتسجيل حالة (${t.issueType || 'غياب / مخالفة'}) ليوم (${todayStr}).\nالتفاصيل: ${t.details || ''}\n\nنأمل الالتزام بالحضور في الأوقات المقررة، وفي حال وجود عذر رسمي يرجى مراجعة إدارة التدريب.\n\nمع تحيات معهد الذهب الأسود للتدريب - فرع عنك`
+            };
+        }
+        return {
+            subject: `إشعار رسمي بخصوص الغياب والمخالفات - ${todayStr}`,
+            body: `السلام عليكم ورحمة الله وبركاته،\n\nنود إشعاركم بتسجيل حالة غياب أو مخالفة حضور ليوم (${todayStr}) وفق كشف التحضير اليومي.\n\nنأمل الالتزام بالحضور في الأوقات المقررة لجميع الفترات التدريبية، وفي حال وجود عذر رسمي يرجى مراجعة إدارة المعهد فوراً.\n\nمع تحيات معهد الذهب الأسود للتدريب - فرع عنك`
+        };
+    }
+
+    function openAvaDirectEmailModal(targets, noticeText = '') {
+        const modal = document.getElementById('avaDirectEmailModal');
+        if (!modal || !Array.isArray(targets) || targets.length === 0) return;
+        avaModalPendingTargets = targets;
+        const emails = Array.from(new Set(targets.map(t => String(t.email || '').trim()).filter(Boolean)));
+        const draft = buildDefaultAlertEmailText(targets);
+        const subEl = document.getElementById('avaEmailModalSubtitle');
+        const noticeEl = document.getElementById('avaEmailModalNotice');
+        const toEl = document.getElementById('avaEmailModalTo');
+        const subjEl = document.getElementById('avaEmailModalSubject');
+        const bodyEl = document.getElementById('avaEmailModalBody');
+
+        if (subEl) subEl.textContent = targets.length === 1 ? `المتدرب: ${targets[0].name}` : `إرسال جماعي إلى ${emails.length} متدرب (نسخة مخفية Bcc)`;
+        if (noticeEl) {
+            noticeEl.textContent = noticeText || '';
+            noticeEl.classList.toggle('hidden', !noticeText);
+        }
+        if (toEl) toEl.value = emails.join(', ');
+        if (subjEl) subjEl.value = draft.subject;
+        if (bodyEl) bodyEl.value = draft.body;
+        modal.classList.remove('hidden');
+    }
+    window.openAvaDirectEmailModal = openAvaDirectEmailModal;
+
+    function closeAvaDirectEmailModal() {
+        document.getElementById('avaDirectEmailModal')?.classList.add('hidden');
+    }
+    window.closeAvaDirectEmailModal = closeAvaDirectEmailModal;
+
+    function confirmAvaModalMarkedSent() {
+        if (avaModalPendingTargets.length > 0) {
+            markEmailsSentInSite(avaModalPendingTargets);
+            avaCurrentItems.forEach(item => {
+                if (isEmailSentTodayInSite(item.email)) item.alreadySent = true;
+            });
+            renderAvaSystemSummary();
+            renderAbsenceViolationAlertsTable();
+            const statusEl = document.getElementById('avaGasSyncStatus');
+            if (statusEl) statusEl.textContent = `✅ تم اعتماد إرسال ${avaModalPendingTargets.length} إشعار من واجهة الموقع`;
+            if (typeof showToast === 'function') showToast(`✅ تم تثبيت حالة "تم الإرسال" (${avaModalPendingTargets.length}) في الموقع`, 'success');
+        }
+        closeAvaDirectEmailModal();
+    }
+    window.confirmAvaModalMarkedSent = confirmAvaModalMarkedSent;
+
+    function launchAvaGmailCompose() {
+        const rawTo = String(document.getElementById('avaEmailModalTo')?.value || '').trim();
+        const subject = String(document.getElementById('avaEmailModalSubject')?.value || '').trim();
+        const body = String(document.getElementById('avaEmailModalBody')?.value || '').trim();
+        const emails = rawTo.split(/[,\s;]+/).map(s => s.trim()).filter(Boolean);
+        if (emails.length === 0) return showToast && showToast('لا يوجد بريد إلكتروني صالح للإرسال', 'error');
+        const paramKey = emails.length === 1 ? 'to' : 'bcc';
+        const url = `https://mail.google.com/mail/?view=cm&fs=1&${paramKey}=${encodeURIComponent(emails.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.open(url, '_blank');
+        confirmAvaModalMarkedSent();
+    }
+    window.launchAvaGmailCompose = launchAvaGmailCompose;
+
+    function launchAvaMailtoCompose() {
+        const rawTo = String(document.getElementById('avaEmailModalTo')?.value || '').trim();
+        const subject = String(document.getElementById('avaEmailModalSubject')?.value || '').trim();
+        const body = String(document.getElementById('avaEmailModalBody')?.value || '').trim();
+        const emails = rawTo.split(/[,\s;]+/).map(s => s.trim()).filter(Boolean);
+        if (emails.length === 0) return showToast && showToast('لا يوجد بريد إلكتروني صالح للإرسال', 'error');
+        const url = emails.length === 1
+            ? `mailto:${encodeURIComponent(emails[0])}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+            : `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = url;
+        confirmAvaModalMarkedSent();
+    }
+    window.launchAvaMailtoCompose = launchAvaMailtoCompose;
+
+    async function copyAvaEmailContent() {
+        const to = String(document.getElementById('avaEmailModalTo')?.value || '').trim();
+        const subject = String(document.getElementById('avaEmailModalSubject')?.value || '').trim();
+        const body = String(document.getElementById('avaEmailModalBody')?.value || '').trim();
+        const text = `إلى: ${to}\nالعنوان: ${subject}\n\n${body}`;
+        try {
+            await navigator.clipboard.writeText(text);
+            if (typeof showToast === 'function') showToast('📋 تم نسخ الإيميلات ونص الإنذار بنجاح', 'success');
+        } catch (e) {
+            if (typeof showToast === 'function') showToast('تم تجهيز النص للحفظ اليدوي', 'info');
+        }
+    }
+    window.copyAvaEmailContent = copyAvaEmailContent;
+
     let avaLastPreviewAlerts = [];
 
     function buildSystemAlertTarget(r) {
@@ -11814,9 +12003,13 @@ ${details}
                 const attendBtn = `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
                 let emailBtn = '<span class="text-[10px] text-slate-400 font-bold">بدون إيميل</span>';
                 if (r.email) {
-                    const alertIdx = avaLastPreviewAlerts.length;
-                    avaLastPreviewAlerts.push(buildSystemAlertTarget(r));
-                    emailBtn = `<button type="button" onclick="sendSystemPreviewSingleAlert(${alertIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black cursor-pointer">📧 إرسال إيميل</button>`;
+                    if (isEmailSentTodayInSite(r.email)) {
+                        emailBtn = `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-black">✓ تم الإرسال</span>`;
+                    } else {
+                        const alertIdx = avaLastPreviewAlerts.length;
+                        avaLastPreviewAlerts.push(buildSystemAlertTarget(r));
+                        emailBtn = `<button type="button" onclick="sendSystemPreviewSingleAlert(${alertIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black cursor-pointer">📧 إرسال إيميل</button>`;
+                    }
                 }
                 act = `<div class="inline-flex items-center justify-center gap-1.5 flex-wrap">${attendBtn}${emailBtn}</div>`;
             }
@@ -12009,7 +12202,8 @@ ${details}
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">🔴 ${escapeHtml(item.issueType)}</span>`
                 : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-orange-100 text-orange-800 border border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800">🟠 ${escapeHtml(item.issueType)}</span>`;
 
-            const actionHtml = item.alreadySent
+            const isSent = Boolean(item.alreadySent || isEmailSentTodayInSite(item.email));
+            const actionHtml = isSent
                 ? `<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">✓ تم الإرسال</span>`
                 : `<button type="button" onclick="sendSingleAbsenceAlert(${idx})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] transition shadow-xs cursor-pointer inline-flex items-center gap-1">
                         <span>📧</span>
@@ -12156,21 +12350,24 @@ ${details}
                 totalSent += (resJson && typeof resJson.count === 'number') ? resJson.count : chunk.length;
             }
 
+            markEmailsSentInSite(targets);
             if (statusEl) {
                 statusEl.textContent = `✅ تم إرسال ${totalSent} إنذار بريد إلكتروني بنجاح`;
             }
             if (typeof showToast === 'function') {
                 showToast(`✅ تم إرسال الإنذارات (${totalSent}) بنجاح، جاري تحديث الجدول...`, 'success');
             }
+            renderAvaSystemSummary();
             await fetchAbsenceViolationAlerts(true, true);
         } catch (err) {
-            console.error('postAlertsToGas error:', err);
+            console.warn('GAS send_alerts fallback to website email composer:', err);
             if (statusEl) {
-                statusEl.textContent = `❌ فشل إرسال الإيميل: ${err.message || 'خطأ في الاتصال'}`;
+                statusEl.textContent = '📧 تعذر الإرسال الآلي من الخادم؛ تم فتح نافذة الإرسال المباشر من الموقع';
             }
-            if (typeof showToast === 'function') {
-                showToast('فشل إرسال الإيميل: ' + (err.message || ''), 'error');
-            }
+            openAvaDirectEmailModal(
+                targets,
+                'تعذر الإرسال التلقائي عبر الخادم المرتبط، لذا تم تجهيز الرسالة هنا لإرسالها مباشرة من واجهة الموقع عبر Gmail أو تطبيق البريد:'
+            );
         } finally {
             if (sendAllBtn) sendAllBtn.disabled = false;
             if (bulkPreviewBtn) bulkPreviewBtn.disabled = false;
