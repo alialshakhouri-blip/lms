@@ -11626,12 +11626,35 @@ ${details}
     let avaCurrentItems = [];
     let avaIsLoading = false;
 
+    function isSameTraineeIdentity(nameA, nameB) {
+        const normFirst = (s) => String(s || '')
+            .trim()
+            .replace(/[\u064B-\u065F]/g, '')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/\s+/g, ' ')
+            .split(' ')[0] || '';
+        const a = normFirst(nameA);
+        const b = normFirst(nameB);
+        if (!a || !b) return true;
+        return a === b || a.startsWith(b) || b.startsWith(a);
+    }
+
     function resolveTraineeEmailForGas(trainee) {
         if (!trainee) return '';
         const cleanId = (typeof cleanNationalId === 'function') ? cleanNationalId(trainee.id) : String(trainee.id || '').replace(/\D/g, '');
-        const pRec = (typeof phoneDirectory !== 'undefined' && phoneDirectory) ? (phoneDirectory[cleanId] || phoneDirectory[trainee.id] || {}) : {};
+        const tName = String(trainee.name || trainee.originalName || '').trim();
         const mRec = (typeof MASTER_TRAINEE_REGISTRATION_DIRECTORY !== 'undefined' && MASTER_TRAINEE_REGISTRATION_DIRECTORY) ? (MASTER_TRAINEE_REGISTRATION_DIRECTORY[cleanId] || {}) : {};
-        return String(trainee.email || pRec.email || mRec.email || '').trim();
+        const pRec = (typeof phoneDirectory !== 'undefined' && phoneDirectory) ? (phoneDirectory[cleanId] || phoneDirectory[trainee.id] || {}) : {};
+
+        const masterMatches = Boolean(mRec.email && (!mRec.name || isSameTraineeIdentity(tName, mRec.name)));
+        const phoneMatches = Boolean(pRec.email && pRec.company !== 'البيانات' && (!pRec.name || isSameTraineeIdentity(tName, pRec.name)));
+
+        if (masterMatches) return String(mRec.email).trim();
+        if (trainee.email && (!pRec.email || trainee.email !== pRec.email || phoneMatches)) return String(trainee.email).trim();
+        if (phoneMatches) return String(pRec.email).trim();
+        return '';
     }
 
     async function markTraineeAttendAction(traineeId) {
@@ -19646,17 +19669,26 @@ ${details}
 
                 }
 
-                const regInfo = phoneDirectory[id] || {};
+                const rawReg = phoneDirectory[id] || {};
+                const regValid = !rawReg.name || (typeof isSameTraineeIdentity !== 'function') || isSameTraineeIdentity(rawName, rawReg.name);
+                const regInfo = regValid ? rawReg : {};
+                const masterRec = (typeof MASTER_TRAINEE_REGISTRATION_DIRECTORY !== 'undefined' && MASTER_TRAINEE_REGISTRATION_DIRECTORY)
+                    ? (MASTER_TRAINEE_REGISTRATION_DIRECTORY[id] || {})
+                    : {};
+                const masterValid = Boolean(masterRec.email && (!masterRec.name || typeof isSameTraineeIdentity !== 'function' || isSameTraineeIdentity(rawName, masterRec.name)));
+                const cleanComp = (company && company !== 'البيانات')
+                    ? company
+                    : ((regInfo.company && regInfo.company !== 'المؤسسة' && regInfo.company !== 'عام' && regInfo.company !== 'البيانات') ? regInfo.company : detectCompany(group));
 
                 allTrainees.push({
 
                     id,
 
-                    name: regInfo.name || rawName,
+                    name: rawName,
 
                     originalName: rawName,
 
-                    company: (regInfo.company && regInfo.company !== 'المؤسسة' && regInfo.company !== 'عام') ? regInfo.company : company,
+                    company: cleanComp || detectCompany(group),
 
                     group,
 
@@ -19664,9 +19696,9 @@ ${details}
 
                     qual: regInfo.qual || 'غير محدد',
 
-                    phone: regInfo.phone || '',
+                    phone: regInfo.phone || (masterValid ? (masterRec.phone || '') : ''),
 
-                    email: regInfo.email || '',
+                    email: (masterValid ? masterRec.email : '') || regInfo.email || '',
 
                     notes: regInfo.notes || '',
 
@@ -21426,74 +21458,66 @@ ${details}
 
                 const cid = (typeof cleanNationalId === 'function') ? cleanNationalId(st.id) : String(st.id || '').trim();
 
-                sheetTraineesMap.set(cid, st);
+                if (cid) sheetTraineesMap.set(cid, st);
 
             });
 
-            // [PRESERVE-TRAINEES] الحفاظ التام على جميع المتدربين دون حذف:
-            // المتدربون الذين تم نقلهم من التحضير الصباحي إلى شيتات إضافية (مثل العربية AIC La) يتم الحفاظ عليهم
-            // وتحديث بياناتهم دون إزالة أي متدرب مسجل مسبقاً في النظام.
-            console.log(`[ATTENDANCE-SYNC] جاري مطابقة وتحديث حضور ${sheetTraineesMap.size} متدرباً مع الحفاظ على كافة السجلات.`);
+            // [SHEET-ONLY-AUTHORITY] رابط التحضير اليومي هو المرجع الأساسي والوحيد:
+            // أي متدرب أو رقم هوية خارج شيت التحضير اليومي يتم إزالته تلقائياً، وتُعتمد الأسماء والشعب والشركات من الشيت مباشرة.
+            console.log(`[ATTENDANCE-SYNC] جاري مطابقة وتحديث ${sheetTraineesMap.size} متدرباً من ورقة التحضير كمرجع وحيد.`);
 
-            const existingIds = new Set();
+            const prevById = new Map();
+            (Array.isArray(trainees) ? trainees : []).forEach(t => {
+                const cid = (typeof cleanNationalId === 'function') ? cleanNationalId(t.id) : String(t.id || '').trim();
+                if (cid) prevById.set(cid, t);
+            });
 
             let updatedAttendanceCount = 0;
-
             let addedFromSheetCount = 0;
+            const removedIds = [];
 
-            trainees.forEach(t => {
-
-                const cid = (typeof cleanNationalId === 'function') ? cleanNationalId(t.id) : String(t.id || '').trim();
-
-                existingIds.add(cid);
-
-                const st = sheetTraineesMap.get(cid);
-
-                if (st) {
-
-                    t.group = st.group || t.group;
-
-                    t.room = st.room || t.room;
-
-                    t.rate = st.rate;
-
-                    t.weeklyAttendedSessions = st.weeklyAttendedSessions;
-
-                    t.weeklyRate = st.weeklyRate;
-
-                    t.weeklyAttendance = st.weeklyAttendance;
-
-                    if (st.originalName) t.originalName = st.originalName;
-
-                    if (!t.company || t.company === 'عام' || t.company === 'المؤسسة') {
-
-                        t.company = st.company || t.company;
-
-                    }
-
-                    updatedAttendanceCount++;
-
-                }
-
+            prevById.forEach((_, cid) => {
+                if (!sheetTraineesMap.has(cid)) removedIds.push(cid);
             });
 
-            // إضافة المتدربين الجدد الذين ظهروا في شيت الحضور
+            const nextTrainees = [];
+            sheetTraineesMap.forEach((st, cid) => {
+                const prev = prevById.get(cid);
+                const sheetName = st.originalName || st.name;
+                const sheetComp = detectCompany(st.group) || st.company;
+                const prevSame = Boolean(prev && isSameTraineeIdentity(sheetName, prev.name));
 
-            result.allTrainees.forEach(st => {
+                if (prev) updatedAttendanceCount++;
+                else addedFromSheetCount++;
 
-                const cid = (typeof cleanNationalId === 'function') ? cleanNationalId(st.id) : String(st.id || '').trim();
-
-                if (!existingIds.has(cid)) {
-
-                    trainees.push(st);
-
-                    existingIds.add(cid);
-
-                    addedFromSheetCount++;
-
-                }
-
+                nextTrainees.push({
+                    ...(prevSame ? prev : {}),
+                    id: cid,
+                    name: sheetName,
+                    originalName: sheetName,
+                    group: st.group,
+                    company: sheetComp,
+                    room: st.room || (prevSame ? prev.room : '') || 'غير محدد',
+                    rate: st.rate,
+                    weeklyAttendedSessions: st.weeklyAttendedSessions,
+                    weeklyRate: st.weeklyRate,
+                    weeklyAttendance: st.weeklyAttendance,
+                    phone: st.phone || (prevSame ? (prev.phone || '') : ''),
+                    email: st.email || (prevSame ? (prev.email || '') : ''),
+                    qual: st.qual || (prevSame ? (prev.qual || '') : 'غير محدد'),
+                    notes: st.notes || (prevSame ? (prev.notes || '') : '')
+                });
             });
+
+            trainees = nextTrainees;
+
+            if (removedIds.length > 0 && typeof supabaseClient !== 'undefined' && supabaseClient && isSupabaseConnected) {
+                supabaseClient.from('students').delete().in('national_id', removedIds)
+                    .then(({ error }) => {
+                        if (error) console.warn('Prune Supabase students warning:', error);
+                        else console.log(`🧹 تمت إزالة ${removedIds.length} متدرباً غير موجودين في رابط التحضير اليومي من السحابة.`);
+                    }).catch(() => {});
+            }
 
             if (result.detectedDates && result.detectedDates.length === 5) {
 
@@ -32180,9 +32204,11 @@ function openReportFromProfile() {
             const third = p.third_name || p.third || item.third_name || item.third || parts.third || '';
             const last = p.last_name || p.last || item.last_name || item.last || parts.last || '';
 
-            // الشعبة والشركة: الأولوية لكشف التحضير المباشر المعتمد
-            const grp = (item.group && item.group !== 'عام') ? item.group : (p.group || item.group || 'عام');
-            const comp = (item.company && item.company !== 'عام' && item.company !== 'المؤسسة') ? item.company : (p.company || item.company || 'المؤسسة');
+            const grp = (item.group && item.group !== 'عام' && item.group !== 'البيانات') ? item.group : (p.group && p.group !== 'البيانات' ? p.group : (item.group || 'عام'));
+            const detectedComp = (typeof detectCompany === 'function' && grp && grp !== 'عام') ? detectCompany(grp) : '';
+            const comp = (item.company && item.company !== 'عام' && item.company !== 'المؤسسة' && item.company !== 'البيانات')
+                ? item.company
+                : (detectedComp || ((p.company && p.company !== 'البيانات') ? p.company : (item.company || 'المؤسسة')));
 
             // تاريخ الميلاد بصيغة m/d/Y
             const rawDob = p.dob || item.dob || '';
