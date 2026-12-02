@@ -6726,8 +6726,9 @@
                 <div id="avaSystemPreviewBox" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span id="avaSystemPreviewTitle" class="text-xs font-black text-slate-800 dark:text-slate-200">تفاصيل النظام</span>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <input type="text" id="avaSystemPreviewSearch" oninput="renderAvaSystemPreviewList()" placeholder="بحث بالاسم أو الإيميل..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-bold outline-none">
+                            <button type="button" id="avaSysSendBulkBtn" onclick="sendSystemPreviewBulkAlerts()" class="hidden text-[11px] font-black px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer transition">📧 إرسال إيميل للمعروضين</button>
                             <button type="button" onclick="toggleAvaSystemPreview(null)" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">إغلاق</button>
                         </div>
                     </div>
@@ -11699,9 +11700,49 @@ ${details}
     }
     window.toggleAvaSystemPreview = toggleAvaSystemPreview;
 
+    let avaLastPreviewAlerts = [];
+
+    function buildSystemAlertTarget(r) {
+        const now = new Date();
+        const todayDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const isViolator = r.category === 'violator';
+        return {
+            rowIndex: 0,
+            name: r.name,
+            email: r.email,
+            group: r.group,
+            issueType: isViolator ? 'مخالفة فترة' : 'غياب كامل',
+            details: isViolator
+                ? `حضر فترة واحدة فقط وتغيب عن الفترة الأخرى ليوم (${todayDate}).`
+                : `تغيب عن فترتي الدوام المقررتين ليوم (${todayDate}) بالكامل.`,
+            alreadySent: false
+        };
+    }
+
+    function sendSystemPreviewSingleAlert(idx) {
+        const target = avaLastPreviewAlerts[idx];
+        if (!target || !target.email) {
+            if (typeof showToast === 'function') showToast('لا يوجد بريد إلكتروني مسجل لهذا المتدرب', 'error');
+            return;
+        }
+        postAlertsToGas([target]);
+    }
+    window.sendSystemPreviewSingleAlert = sendSystemPreviewSingleAlert;
+
+    function sendSystemPreviewBulkAlerts() {
+        const valid = avaLastPreviewAlerts.filter(Boolean);
+        if (valid.length === 0) {
+            if (typeof showToast === 'function') showToast('لا يوجد غائبين أو مخالفين لديهم بريد إلكتروني في هذه القائمة', 'info');
+            return;
+        }
+        postAlertsToGas(valid);
+    }
+    window.sendSystemPreviewBulkAlerts = sendSystemPreviewBulkAlerts;
+
     function renderAvaSystemPreviewList(precomputedRows = null) {
         const tbody = document.getElementById('avaSystemPreviewBody');
         const titleEl = document.getElementById('avaSystemPreviewTitle');
+        const bulkBtn = document.getElementById('avaSysSendBulkBtn');
         if (!tbody || !avaSysPreviewFilter) return;
         const rows = precomputedRows || getAvaSystemSummaryData().rows;
         const q = String(document.getElementById('avaSystemPreviewSearch')?.value || '').trim().toLowerCase();
@@ -11712,15 +11753,26 @@ ${details}
         });
         const titles = { ALL: 'جميع متدربي النظام', present: 'الحاضرون اليوم في النظام', violator: 'المخالفون (فترة واحدة) في النظام', absent: 'الغائبون اليوم في النظام' };
         if (titleEl) titleEl.textContent = `${titles[avaSysPreviewFilter] || 'تفاصيل النظام'} (${filtered.length})`;
-        tbody.innerHTML = filtered.slice(0, 200).map(r => {
+
+        avaLastPreviewAlerts = [];
+        const sliced = filtered.slice(0, 200);
+        tbody.innerHTML = sliced.map(r => {
             const badge = r.category === 'present'
                 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">حاضر</span>'
                 : (r.category === 'violator'
                     ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black">مخالف فترة</span>'
                     : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black">غائب</span>');
-            const act = r.category === 'present'
-                ? '<span class="text-emerald-600 font-bold">—</span>'
-                : `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
+            let act = '<span class="text-emerald-600 font-bold">—</span>';
+            if (r.category !== 'present') {
+                const attendBtn = `<button type="button" onclick="markTraineeAttendAction('${escapeHtml(String(r.id))}'); renderAvaSystemSummary();" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">تحضير</button>`;
+                let emailBtn = '<span class="text-[10px] text-slate-400 font-bold">بدون إيميل</span>';
+                if (r.email) {
+                    const alertIdx = avaLastPreviewAlerts.length;
+                    avaLastPreviewAlerts.push(buildSystemAlertTarget(r));
+                    emailBtn = `<button type="button" onclick="sendSystemPreviewSingleAlert(${alertIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black cursor-pointer">📧 إرسال إيميل</button>`;
+                }
+                act = `<div class="inline-flex items-center justify-center gap-1.5 flex-wrap">${attendBtn}${emailBtn}</div>`;
+            }
             return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td class="p-2 font-black text-slate-900 dark:text-white">${escapeHtml(r.name)}</td>
                 <td class="p-2 text-slate-600 dark:text-slate-300">${escapeHtml(r.group)}</td>
@@ -11729,6 +11781,11 @@ ${details}
                 <td class="p-2 text-center">${act}</td>
             </tr>`;
         }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 font-bold">لا توجد نتائج مطابقة</td></tr>';
+
+        if (bulkBtn) {
+            bulkBtn.classList.toggle('hidden', avaLastPreviewAlerts.length === 0);
+            bulkBtn.textContent = `📧 إرسال إيميل للمعروضين (${avaLastPreviewAlerts.length})`;
+        }
     }
     window.renderAvaSystemPreviewList = renderAvaSystemPreviewList;
 
