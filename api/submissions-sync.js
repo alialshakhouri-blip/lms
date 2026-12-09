@@ -182,6 +182,7 @@ export default async function handler(req, res) {
           company: s.company,
           room: s.room,
           phone: s.phone,
+          phoneUpdatedAt: s.updated_at || '',
           qual: s.qualification,
           rate: Number(s.attendance_rate) || 100,
           archiveRate: Number(s.archive_rate) || 100,
@@ -260,6 +261,8 @@ export default async function handler(req, res) {
         virtualClassrooms: syncStates['sys_virtual_classrooms_v1'] || null,
         archiveData: syncStates['sys_archive_data_v1'] || null,
         lmsCourses: syncStates['sys_lms_courses_v2'] || null,
+        leaveRequests: syncStates['sys_leave_requests_v1'] || null,
+        officialHolidays: syncStates['bgti_official_holidays_v1'] || null,
         totalSubmissions: submissionsList.length,
         serverTimestamp: new Date().toISOString()
       });
@@ -572,6 +575,20 @@ export default async function handler(req, res) {
           upsertRows.push({
             key: 'sys_lms_courses_v2',
             data: body.lmsCourses,
+            updated_at: new Date().toISOString()
+          });
+        }
+        if (Array.isArray(body.leaveRequests)) {
+          upsertRows.push({
+            key: 'sys_leave_requests_v1',
+            data: body.leaveRequests,
+            updated_at: new Date().toISOString()
+          });
+        }
+        if (Array.isArray(body.officialHolidays)) {
+          upsertRows.push({
+            key: 'bgti_official_holidays_v1',
+            data: body.officialHolidays,
             updated_at: new Date().toISOString()
           });
         }
