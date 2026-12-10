@@ -7716,10 +7716,15 @@
                                 الترتيب المعتمد: رقم الجوال، البريد الإلكتروني، المؤهل، الجنسية، النوع، تاريخ الميلاد (m/d/Y)، الاسم الأخير، الثالث، الثاني، الأول، رقم الهوية.
                             </p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-slate-500 font-bold">فلترة حسب الحالة:</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="instExclusionSummaryBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black"></span>
+                            <button type="button" onclick="toggleAllInstTraineesSelection(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition cursor-pointer" title="تحديد كافة المتدربين الظاهرين للتصدير">✓ تحديد الكل</button>
+                            <button type="button" onclick="toggleAllInstTraineesSelection(false)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-black transition cursor-pointer" title="إزالة علامة الصح عن الكل لتتمكن من اختيار متدربين محددين">✕ إزالة الصح عن الكل</button>
+                            <span class="text-xs text-slate-500 font-bold">فلترة:</span>
                             <select id="instStatusFilter" onchange="renderInstTraineesTable()" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-700 outline-none">
                                 <option value="ALL">الكل</option>
+                                <option value="INCLUDED">المشمولين فقط (✓)</option>
+                                <option value="EXCLUDED">المستثنين فقط (بدون ✓)</option>
                                 <option value="REVIEW">بحاجة استكمال فقط</option>
                                 <option value="READY">مكتمل فقط</option>
                             </select>
@@ -33194,70 +33199,88 @@ function openReportFromProfile() {
 
     // ===================================================================
 
+    const INST_EXCLUDED_STORAGE_KEY = 'sys_inst_excluded_ids_v1';
     let excludedInstTraineeIds = new Set();
+    try {
+        const savedExcl = JSON.parse(localStorage.getItem(INST_EXCLUDED_STORAGE_KEY) || '[]');
+        if (Array.isArray(savedExcl)) {
+            savedExcl.forEach(x => { if (x) excludedInstTraineeIds.add(String(x).trim()); });
+        }
+    } catch (e) {}
+
+    function persistExcludedInstTrainees() {
+        try {
+            localStorage.setItem(INST_EXCLUDED_STORAGE_KEY, JSON.stringify(Array.from(excludedInstTraineeIds)));
+        } catch (e) {}
+    }
+
+    function getInstTraineeExclusionKeys(traineeOrId, rawIdFallback) {
+        const keys = new Set();
+        const raw = (traineeOrId && typeof traineeOrId === 'object') ? traineeOrId.id : traineeOrId;
+        const orig = (traineeOrId && typeof traineeOrId === 'object') ? traineeOrId.originalId : rawIdFallback;
+        [raw, orig].forEach(val => {
+            const s = String(val || '').trim();
+            if (!s) return;
+            keys.add(s);
+            const cid = (typeof cleanNationalId === 'function') ? cleanNationalId(s) : s.replace(/\D/g, '');
+            if (cid) keys.add(cid);
+        });
+        return Array.from(keys);
+    }
+
+    function isInstTraineeExcluded(traineeOrId, rawIdFallback) {
+        const keys = getInstTraineeExclusionKeys(traineeOrId, rawIdFallback);
+        return keys.some(k => excludedInstTraineeIds.has(k));
+    }
 
     let currentExportGroupForApproval = '';
 
     let currentExportedTraineesForApproval = [];
 
-    function toggleInstTraineeExclusion(traineeId, isExcluded) {
+    function toggleInstTraineeExclusion(traineeId, isExcluded, originalId) {
+        const keys = getInstTraineeExclusionKeys(traineeId, originalId);
+        if (keys.length === 0) return;
 
-        if (!traineeId) return;
+        keys.forEach(k => {
+            if (isExcluded) excludedInstTraineeIds.add(k);
+            else excludedInstTraineeIds.delete(k);
+        });
+        persistExcludedInstTrainees();
 
-        if (isExcluded) {
-
-            excludedInstTraineeIds.add(traineeId);
-
-        } else {
-
-            excludedInstTraineeIds.delete(traineeId);
-
+        const filterStatus = document.getElementById('instStatusFilter')?.value || 'ALL';
+        const rowEl = document.getElementById(`instRow-${keys[0]}`) || document.getElementById(`instRow-${traineeId}`);
+        if (rowEl && filterStatus !== 'INCLUDED' && filterStatus !== 'EXCLUDED') {
+            rowEl.className = isExcluded
+                ? 'bg-slate-100/70 opacity-60 hover:opacity-100 transition border-b border-slate-100'
+                : 'hover:bg-slate-50/80 transition border-b border-slate-100';
+            const cb = document.getElementById(`instCheck-${keys[0]}`) || document.getElementById(`instCheck-${traineeId}`);
+            if (cb) {
+                cb.checked = !isExcluded;
+                cb.title = isExcluded
+                    ? 'المتدرب مستبعد حالياً من ملف التصدير - انقر للتضمين'
+                    : 'المتدرب مشمول في ملف التصدير - انقر للاستبعاد';
+            }
+            const numCell = rowEl.querySelector('td:nth-child(2)');
+            if (numCell) {
+                numCell.className = `p-2.5 text-center font-bold ${isExcluded ? 'text-slate-400 line-through' : 'text-slate-500'}`;
+            }
         }
-
         renderInstTraineesTable();
-
     }
 
     window.toggleInstTraineeExclusion = toggleInstTraineeExclusion;
 
     function toggleAllInstTraineesSelection(selectAll) {
-
-        const grpFilterEl = document.getElementById('instGroupFilter');
-
-        const selectedGroup = grpFilterEl ? grpFilterEl.value : 'ALL';
-
-        const compFilterEl = document.getElementById('instCompanyFilter');
-
-        const selectedCompany = compFilterEl ? compFilterEl.value : 'ALL';
-
-        const pool = getUnifiedTraineesPool();
-
-        let groupTrainees = pool;
-
-        if (selectedGroup && selectedGroup !== 'ALL') {
-
-            groupTrainees = pool.filter(t => t.group && (t.group.trim() === selectedGroup.trim() || (typeof isGroupMatch === 'function' && isGroupMatch(selectedGroup, t.group))));
-
-        }
-
-        if (selectedCompany !== 'ALL') {
-
-            groupTrainees = groupTrainees.filter(t => t.company === selectedCompany);
-
-        }
-
-        if (selectAll) {
-
-            excludedInstTraineeIds.clear();
-
-        } else {
-
-            groupTrainees.forEach(t => excludedInstTraineeIds.add(t.id));
-
-        }
-
+        const targetScope = getInstCurrentTableTraineesScope();
+        targetScope.displayList.forEach(item => {
+            const keys = getInstTraineeExclusionKeys(item.id, item.originalId);
+            keys.forEach(k => {
+                if (selectAll) excludedInstTraineeIds.delete(k);
+                else excludedInstTraineeIds.add(k);
+            });
+        });
+        persistExcludedInstTrainees();
         renderInstTraineesTable();
-
     }
 
     window.toggleAllInstTraineesSelection = toggleAllInstTraineesSelection;
@@ -33810,7 +33833,7 @@ function openReportFromProfile() {
 
         if (selectedCompany !== 'ALL') {
 
-            const compFiltered = groupTrainees.filter(t => t.company === selectedCompany);
+            const compFiltered = groupTrainees.filter(t => t.company === selectedCompany || (typeof doesCompanyMatchStreamFilter === 'function' && doesCompanyMatchStreamFilter(t.company, selectedCompany)));
 
             if (compFiltered.length > 0 || pool.length === 0) {
 
@@ -34005,7 +34028,8 @@ function openReportFromProfile() {
 
             // حالة الاستبعاد اليدوي قبل التصدير
 
-            const isExcluded = excludedInstTraineeIds.has(t.id) || excludedInstTraineeIds.has(cleanId);
+            const rowKey = cleanId || String(t.id || '').trim() || `row_${idx}`;
+            const isExcluded = isInstTraineeExcluded(t, cleanId);
 
             if (!isExcluded) includedInExportCount++;
 
@@ -34021,7 +34045,7 @@ function openReportFromProfile() {
 
                 idx,
 
-                id: cleanId,
+                id: rowKey,
 
                 originalId: t.id,
 
@@ -34093,13 +34117,23 @@ function openReportFromProfile() {
 
         if (statReview) statReview.innerText = reviewCount;
 
-        // تحديث حالة اختيار الكل (Select All Checkbox)
+        // تحديث حالة اختيار الكل (Select All Checkbox) وملخص المستثنى
+        const exclBadgeEl = document.getElementById('instExclusionSummaryBadge');
+        const excludedCountTotal = groupTrainees.length - includedInExportCount;
+        if (exclBadgeEl) {
+            exclBadgeEl.textContent = excludedCountTotal > 0
+                ? `المشمولون: ${includedInExportCount} • المستثنون: ${excludedCountTotal}`
+                : `المشمولون بالتصدير: ${includedInExportCount}`;
+            exclBadgeEl.className = excludedCountTotal > 0
+                ? 'px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-black'
+                : 'px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black';
+        }
 
         if (selectAllCheckbox) {
 
-            const allExcluded = groupTrainees.every(x => excludedInstTraineeIds.has(x.id));
+            const allExcluded = groupTrainees.length > 0 && groupTrainees.every(x => isInstTraineeExcluded(x));
 
-            const someExcluded = groupTrainees.some(x => excludedInstTraineeIds.has(x.id));
+            const someExcluded = groupTrainees.some(x => isInstTraineeExcluded(x));
 
             selectAllCheckbox.checked = !allExcluded && groupTrainees.length > 0;
 
@@ -34153,7 +34187,15 @@ function openReportFromProfile() {
 
         let displayRows = processedRows;
 
-        if (filterStatus === 'REVIEW') {
+        if (filterStatus === 'INCLUDED') {
+
+            displayRows = processedRows.filter(r => !r.isExcluded);
+
+        } else if (filterStatus === 'EXCLUDED') {
+
+            displayRows = processedRows.filter(r => r.isExcluded);
+
+        } else if (filterStatus === 'REVIEW') {
 
             displayRows = processedRows.filter(r => !r.isComplete);
 
@@ -34205,7 +34247,7 @@ function openReportFromProfile() {
 
                     <td class="p-2.5 text-center w-10">
 
-                        <input type="checkbox" id="instCheck-${r.id}" ${r.isExcluded ? '' : 'checked'} onchange="toggleInstTraineeExclusion('${r.id}', !this.checked)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" title="${r.isExcluded ? 'المتدرب مستبعد حالياً من ملف التصدير - انقر للتضمين' : 'المتدرب مشمول في ملف التصدير - انقر للاستبعاد'}">
+                        <input type="checkbox" id="instCheck-${escapeHtml(r.id)}" ${r.isExcluded ? '' : 'checked'} onchange="toggleInstTraineeExclusion('${escapeHtml(r.id)}', !this.checked, '${escapeHtml(String(r.originalId || ''))}')" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" title="${r.isExcluded ? 'المتدرب مستبعد حالياً من ملف التصدير - انقر للتضمين' : 'المتدرب مشمول في ملف التصدير - انقر للاستبعاد'}">
 
                     </td>
 
@@ -35059,6 +35101,44 @@ function openReportFromProfile() {
         return false;
     }
 
+    function getInstCurrentTableTraineesScope() {
+        const compFilterEl = document.getElementById('instCompanyFilter');
+        const grpFilterEl = document.getElementById('instGroupFilter');
+        const statusFilterEl = document.getElementById('instStatusFilter');
+        const manarFilterEl = document.getElementById('manarCertFilter');
+        const selectedCompany = compFilterEl ? (compFilterEl.value || 'ALL') : 'ALL';
+        const rawGroup = grpFilterEl ? (grpFilterEl.value || 'ALL') : 'ALL';
+        const selectedGroup = (!rawGroup || rawGroup === '') ? 'ALL' : rawGroup;
+        const filterStatus = statusFilterEl ? statusFilterEl.value : 'ALL';
+        const filterManar = manarFilterEl ? manarFilterEl.value : 'ALL';
+
+        const pool = getUnifiedTraineesPool();
+        let groupTrainees = pool.slice();
+        if (selectedGroup !== 'ALL') {
+            groupTrainees = groupTrainees.filter(t => t.group && (t.group.trim() === selectedGroup.trim() || (typeof isGroupMatch === 'function' && isGroupMatch(selectedGroup, t.group))));
+        }
+        if (selectedCompany !== 'ALL') {
+            groupTrainees = groupTrainees.filter(t => t.company === selectedCompany || doesCompanyMatchStreamFilter(t.company, selectedCompany));
+        }
+        const displayList = groupTrainees.filter(t => {
+            const cleanId = (typeof cleanNationalId === 'function') ? cleanNationalId(t.id) : String(t.id || '').trim();
+            const pDir = (typeof phoneDirectory !== 'undefined' ? (phoneDirectory[t.id] || phoneDirectory[cleanId] || {}) : {});
+            const isExcl = isInstTraineeExcluded(t, cleanId);
+            if (filterStatus === 'INCLUDED' && isExcl) return false;
+            if (filterStatus === 'EXCLUDED' && !isExcl) return false;
+            const isManarIssued = Boolean(t.manarCertificateIssued || pDir.manarCertificateIssued);
+            const appSt = (typeof getInstitutionApprovalStatus === 'function') ? getInstitutionApprovalStatus(t) : { approved: false, weeksCompleted: false };
+            if (filterManar === 'ISSUED' && !isManarIssued) return false;
+            if (filterManar === 'NOT_ISSUED' && isManarIssued) return false;
+            if (filterManar === 'ELIGIBLE' && !(appSt.approved && appSt.weeksCompleted && !isManarIssued)) return false;
+            return true;
+        }).map(t => ({
+            id: (typeof cleanNationalId === 'function' ? cleanNationalId(t.id) : '') || String(t.id || '').trim(),
+            originalId: t.id
+        }));
+        return { selectedCompany, selectedGroup, groupTrainees, displayList };
+    }
+
     function getInstFilteredTrainees() {
         const compFilterEl = document.getElementById('instCompanyFilter');
         const grpFilterEl = document.getElementById('instGroupFilter');
@@ -35074,11 +35154,13 @@ function openReportFromProfile() {
         if (selectedCompany !== 'ALL') {
             list = list.filter(t => doesCompanyMatchStreamFilter(t.company, selectedCompany));
         }
-        const activeOnly = list.filter(t => !excludedInstTraineeIds.has(t.id) && !excludedInstTraineeIds.has(cleanNationalId(t.id)));
+        const activeOnly = list.filter(t => !isInstTraineeExcluded(t));
         return {
             selectedCompany,
             selectedGroup,
-            trainees: activeOnly.length > 0 ? activeOnly : list
+            totalCount: list.length,
+            excludedCount: list.length - activeOnly.length,
+            trainees: activeOnly
         };
     }
 
@@ -38103,7 +38185,7 @@ function openReportFromProfile() {
     function openInstExportModal() {
         const modal = document.getElementById('instExportEngineModal');
         if (!modal) return;
-        const { selectedCompany, selectedGroup, trainees: list } = getInstFilteredTrainees();
+        const { selectedCompany, selectedGroup, trainees: list, excludedCount } = getInstFilteredTrainees();
         const summaryEl = document.getElementById('instExpActiveFiltersSummary');
         if (summaryEl) {
             const compLabel = selectedCompany === 'ALL' ? 'جميع الشركات والمؤسسات' : selectedCompany;
@@ -38112,8 +38194,9 @@ function openReportFromProfile() {
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-black text-slate-700 dark:text-slate-200">🏢 ${escapeHtml(compLabel)}</span>
                     <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-black text-slate-700 dark:text-slate-200">👥 ${escapeHtml(grpLabel)}</span>
+                    ${excludedCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-black">مستثنى: ${excludedCount}</span>` : ''}
                 </div>
-                <span class="px-3 py-1 rounded-full bg-emerald-600 text-white font-black text-[11px]">${list.length} متدرب</span>
+                <span class="px-3 py-1 rounded-full ${list.length > 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black text-[11px]">${list.length} متدرب</span>
             `;
         }
         const autoDates = resolveInstGroupContractAndDates(selectedGroup, list, '', '');
@@ -38256,7 +38339,7 @@ function openReportFromProfile() {
         }
 
         if (!list || list.length === 0) {
-            showToast('⚠️ لا يوجد متدربون ضمن المحددات النشطة للتصدير', 'warning');
+            showToast('⚠️ جميع المتدربين مستثنون حالياً — يرجى تحديد متدرب واحد على الأقل بعلامة ✓ قبل التصدير', 'warning');
             return null;
         }
 
