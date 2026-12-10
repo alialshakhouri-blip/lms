@@ -49,8 +49,8 @@
         :root {
             --bg-primary: #050A14;
             --bg-secondary: #0B1528;
-            --bg-card: rgba(15, 28, 52, 0.72);
-            --border-card: rgba(255, 255, 255, 0.09);
+            --bg-card: rgba(13, 22, 42, 0.94);
+            --border-card: rgba(255, 255, 255, 0.11);
             --text-main: #F8FAFC;
             --text-muted: #94A3B8;
             --gold-accent: #F59E0B;
@@ -59,7 +59,7 @@
         html.light-theme {
             --bg-primary: #F1F5F9;
             --bg-secondary: #FFFFFF;
-            --bg-card: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.96);
             --border-card: rgba(15, 41, 66, 0.12);
             --text-main: #0F172A;
             --text-muted: #475569;
@@ -70,57 +70,51 @@
             box-sizing: border-box;
         }
 
+        /* Pure CSS viewport-adaptive scale for Smart TVs and laptops (zero JS layout thrash) */
+        @media (max-width: 1320px), (max-height: 760px) {
+            html { font-size: 14px; }
+        }
+        @media (max-width: 1120px), (max-height: 640px) {
+            html { font-size: 12.5px; }
+        }
+        @media (max-width: 960px), (max-height: 560px) {
+            html { font-size: 11px; }
+        }
+
         body {
             font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(155deg, #050A14 0%, #0A1529 55%, #050A14 100%);
             background-color: var(--bg-primary);
             color: var(--text-main);
             margin: 0;
             padding: 0;
             overflow: hidden;
-            height: 100dvh;
+            height: 100vh;
+            min-height: 100vh;
             width: 100vw;
             user-select: none;
-            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        html.light-theme body {
+            background: linear-gradient(155deg, #E2E8F0 0%, #F8FAFC 55%, #E2E8F0 100%);
         }
         @media (max-width: 767px) {
             body {
                 height: auto;
-                min-height: 100dvh;
+                min-height: 100vh;
                 overflow-y: auto;
                 overflow-x: hidden;
             }
         }
 
-        /* Ambient Luxury Mesh Background */
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse 65% 50% at 15% 10%, rgba(212, 175, 55, 0.12), transparent 65%),
-                radial-gradient(ellipse 55% 55% at 85% 90%, rgba(16, 185, 129, 0.10), transparent 65%),
-                radial-gradient(ellipse 50% 45% at 50% 50%, rgba(37, 99, 235, 0.08), transparent 70%);
-        }
-
-        html.light-theme .ambient-bg {
-            background:
-                radial-gradient(ellipse 65% 50% at 15% 10%, rgba(245, 158, 11, 0.10), transparent 65%),
-                radial-gradient(ellipse 55% 55% at 85% 90%, rgba(16, 185, 129, 0.08), transparent 65%),
-                radial-gradient(ellipse 50% 45% at 50% 50%, rgba(59, 130, 246, 0.06), transparent 70%);
-        }
-
-        /* Glass Card Surface */
+        /* Lightweight GPU-friendly Card Surface (NO backdrop-filter blur for Smart TV speed) */
         .glass-card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.42);
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
         }
 
         html.light-theme .glass-card {
-            box-shadow: 0 12px 35px -10px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08);
         }
 
         .gold-gradient-text {
@@ -144,32 +138,14 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Smooth Slide Entrance Animation (opacity-only so auto-fit transform never conflicts) */
-        @keyframes slideEnter {
-            0% {
-                opacity: 0;
-            }
-            100% {
-                opacity: 1;
-            }
-        }
-
+        /* Instant Smart-TV safe transition (no transform/keyframe overhead) */
         .slide-enter {
-            animation: slideEnter 0.32s ease-out;
+            opacity: 1;
         }
 
-        /* Red Alert Pulse for Unmarked Trainers */
-        @keyframes redAlertGlow {
-            0%, 100% {
-                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45), 0 12px 30px -8px rgba(225, 29, 72, 0.35);
-            }
-            50% {
-                box-shadow: 0 0 0 6px rgba(244, 63, 94, 0), 0 12px 35px -4px rgba(225, 29, 72, 0.55);
-            }
-        }
-
+        /* High-contrast crimson highlight without GPU-heavy shadow keyframe loop */
         .red-alert-pulse {
-            animation: redAlertGlow 2.2s infinite;
+            box-shadow: 0 0 0 1.5px rgba(244, 63, 94, 0.75);
         }
 
         /* Subtle custom scrollbar only if viewport is very small */
@@ -214,9 +190,6 @@
     </style>
 </head>
 <body class="dark flex flex-col justify-between relative">
-    <!-- Ambient Background -->
-    <div class="ambient-bg"></div>
-
     <!-- =================================================================== -->
     <!-- TOP EXECUTIVE HEADER BAR (Single-Row Ultra-Clean Presentation View) -->
     <!-- =================================================================== -->
@@ -300,8 +273,8 @@
     <!-- =================================================================== -->
     <!-- MAIN PRESENTATION SLIDE STAGE -->
     <!-- =================================================================== -->
-    <main id="slideStage" class="relative z-10 flex-1 min-h-0 px-3 md:px-5 pb-2 flex flex-col overflow-hidden">
-        <div id="slideContentContainer" class="flex-1 min-h-0 flex flex-col relative">
+    <main id="slideStage" class="relative z-10 flex-1 min-h-0 px-3 md:px-5 pb-2 flex flex-col overflow-y-auto overflow-x-hidden thin-scroll">
+        <div id="slideContentContainer" class="flex-1 min-h-0 flex flex-col">
             <!-- Active Slide Rendered Here -->
         </div>
     </main>
@@ -746,6 +719,7 @@
             weekDates: [...DEFAULT_DAYS],
             accreditedCourses: [],
             lastSyncAt: null,
+            lastSheetSyncAt: 0,
             dataSourceLabel: 'جاري المزامنة الأولية...',
             isSyncing: false,
             syncCountdown: 60,
@@ -1004,16 +978,18 @@
             return { todayIdx, yesterdayIdx, todayLabel, yesterdayLabel, isWeekend };
         }
 
-        // ─── Google Sheets Parser (Same Exact Rules as Core System) ───────────
-        function parseAttendanceWorkbook(workbook) {
+        // ─── Google Sheets Parser (Non-Blocking Chunked for Smart TVs) ────────
+        async function parseAttendanceWorkbook(workbook) {
             const allTrainees = [];
             let detectedDates = [];
-            workbook.SheetNames.forEach(sheetName => {
-                if (!sheetName || sheetName.startsWith('_')) return;
+            const names = workbook.SheetNames || [];
+            for (let sIdx = 0; sIdx < names.length; sIdx++) {
+                const sheetName = names[sIdx];
+                if (!sheetName || sheetName.startsWith('_')) continue;
                 const worksheet = workbook.Sheets[sheetName];
-                if (!worksheet || typeof XLSX === 'undefined') return;
+                if (!worksheet || typeof XLSX === 'undefined') continue;
                 const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-                if (!rows || rows.length < 5) return;
+                if (!rows || rows.length < 5) continue;
 
                 if (detectedDates.length === 0) {
                     for (let r = 0; r < Math.min(10, rows.length); r++) {
@@ -1109,7 +1085,12 @@
                         weeklyAttendance
                     });
                 }
-            });
+
+                // Yield to main thread every 4 sheets so Smart TV UI stays completely responsive
+                if ((sIdx + 1) % 4 === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+            }
             return { allTrainees, detectedDates };
         }
 
@@ -1142,9 +1123,18 @@
                     if (!res.ok) continue;
                     const buf = await res.arrayBuffer();
                     if (!buf || buf.byteLength < 1000) continue;
-                    const wb = XLSX.read(buf, { type: 'array' });
-                    const parsed = parseAttendanceWorkbook(wb);
+                    const wb = XLSX.read(buf, {
+                        type: 'array',
+                        cellStyles: false,
+                        cellFormula: false,
+                        cellHTML: false,
+                        cellNF: false,
+                        cellDates: false,
+                        sheetStubs: false
+                    });
+                    const parsed = await parseAttendanceWorkbook(wb);
                     if (parsed.allTrainees && parsed.allTrainees.length > 0) {
+                        appState.lastSheetSyncAt = Date.now();
                         return parsed;
                     }
                 } catch (e) {
@@ -1438,7 +1428,8 @@
                 }
 
                 const sources = [];
-                const sheetPromise = fetchLiveGoogleSheet().catch(() => null);
+                const shouldFetchSheet = isManual || appState.trainees.length === 0 || (Date.now() - (appState.lastSheetSyncAt || 0) >= 120000);
+                const sheetPromise = shouldFetchSheet ? fetchLiveGoogleSheet().catch(() => null) : Promise.resolve(null);
                 const cloudPromise = fetchCloudSyncBundle().catch(() => ({}));
 
                 const cloudBundle = await cloudPromise;
@@ -2115,44 +2106,44 @@
                 </div>` : '';
 
             container.innerHTML = `
-                <div class="flex-1 min-h-0 flex flex-col gap-3.5 slide-enter">
+                <div class="flex-1 min-h-0 flex flex-col gap-2.5 slide-enter">
                     ${emptyBanner}
 
                     <!-- Top Row: Main Morning Verdict + Today vs Yesterday -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 shrink-0">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 shrink-0">
                         <!-- Hero Daily Attendance Gauge & Verdict -->
-                        <div class="lg:col-span-7 glass-card rounded-3xl p-4 md:p-5 border ${m.verdict.cardBorder} flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
-                            <div class="space-y-2 text-center sm:text-right relative z-10">
+                        <div class="lg:col-span-7 glass-card rounded-3xl p-3.5 md:p-4 border ${m.verdict.cardBorder} flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden">
+                            <div class="space-y-1.5 text-center sm:text-right relative z-10">
                                 <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full border text-xs font-black ${m.verdict.badgeClass}">
                                     <span>${m.verdict.emoji}</span>
                                     <span>مؤشر اليوم (${escapeHtml(m.todayLabel)}${m.isWeekend ? ' - آخر دوام' : ''})</span>
                                 </div>
-                                <h2 class="text-2xl md:text-3xl font-black theme-text-main leading-tight">${m.verdict.title}</h2>
-                                <p class="text-xs font-bold text-slate-300 theme-text-muted">${m.verdict.subtitle}</p>
-                                <div class="flex items-center justify-center sm:justify-start gap-2.5 pt-1 flex-wrap">
-                                    <div class="px-3 py-1.5 rounded-2xl bg-slate-950/60 theme-surface-soft border border-white/10">
-                                        <div class="text-[10px] font-bold text-slate-400">${m.isLiveHourlyMode ? 'الحضور بالحصص المرصودة' : 'الحضور اليوم'}</div>
-                                        <div class="text-lg md:text-xl font-black text-emerald-400 tabular-nums">${m.todayPresent.toLocaleString()} <span class="text-xs text-slate-400 font-bold">/ ${m.evaluatedTotal.toLocaleString()}</span></div>
+                                <h2 class="text-xl md:text-2xl font-black theme-text-main leading-tight">${m.verdict.title}</h2>
+                                <p class="text-[11px] font-bold text-slate-300 theme-text-muted">${m.verdict.subtitle}</p>
+                                <div class="flex items-center justify-center sm:justify-start gap-2 pt-0.5 flex-wrap">
+                                    <div class="px-2.5 py-1 rounded-xl bg-slate-950/60 theme-surface-soft border border-white/10">
+                                        <div class="text-[9.5px] font-bold text-slate-400">${m.isLiveHourlyMode ? 'الحضور بالحصص المرصودة' : 'الحضور اليوم'}</div>
+                                        <div class="text-base md:text-lg font-black text-emerald-400 tabular-nums">${m.todayPresent.toLocaleString()} <span class="text-xs text-slate-400 font-bold">/ ${m.evaluatedTotal.toLocaleString()}</span></div>
                                     </div>
-                                    <div class="px-3 py-1.5 rounded-2xl bg-slate-950/60 theme-surface-soft border border-white/10">
-                                        <div class="text-[10px] font-bold text-slate-400">نسبة الأسبوع حتى اليوم</div>
-                                        <div class="text-lg md:text-xl font-black text-amber-400 tabular-nums">${m.weekRate}%</div>
+                                    <div class="px-2.5 py-1 rounded-xl bg-slate-950/60 theme-surface-soft border border-white/10">
+                                        <div class="text-[9.5px] font-bold text-slate-400">نسبة الأسبوع حتى اليوم</div>
+                                        <div class="text-base md:text-lg font-black text-amber-400 tabular-nums">${m.weekRate}%</div>
                                     </div>
                                     ${m.isLiveHourlyMode && m.upcomingOrPendingCount > 0 ? `
-                                    <div class="px-3 py-1.5 rounded-2xl bg-slate-950/40 theme-surface-soft border border-white/10">
-                                        <div class="text-[10px] font-bold text-slate-400">حصص لاحقة</div>
-                                        <div class="text-base font-black text-sky-300 tabular-nums">${m.upcomingOrPendingCount}</div>
+                                    <div class="px-2.5 py-1 rounded-xl bg-slate-950/40 theme-surface-soft border border-white/10">
+                                        <div class="text-[9.5px] font-bold text-slate-400">حصص لاحقة</div>
+                                        <div class="text-sm font-black text-sky-300 tabular-nums">${m.upcomingOrPendingCount}</div>
                                     </div>` : ''}
                                     ${m.laCount > 0 ? `
-                                    <div class="px-3 py-1.5 rounded-2xl bg-slate-950/40 theme-surface-soft border border-white/10">
-                                        <div class="text-[10px] font-bold text-slate-400">قوائم LA</div>
-                                        <div class="text-base font-black text-slate-300 tabular-nums">${m.laCount}</div>
+                                    <div class="px-2.5 py-1 rounded-xl bg-slate-950/40 theme-surface-soft border border-white/10">
+                                        <div class="text-[9.5px] font-bold text-slate-400">قوائم LA</div>
+                                        <div class="text-sm font-black text-slate-300 tabular-nums">${m.laCount}</div>
                                     </div>` : ''}
                                 </div>
                             </div>
 
                             <!-- Circular Rate Ring -->
-                            <div class="relative w-32 h-32 md:w-36 md:h-36 shrink-0 flex items-center justify-center">
+                            <div class="relative w-28 h-28 md:w-32 md:h-32 shrink-0 flex items-center justify-center">
                                 <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
                                     <circle cx="60" cy="60" r="50" fill="none"
@@ -2230,7 +2221,7 @@
                                     return `
                                         <div class="px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-400/50 text-center">
                                             <div class="text-[9.5px] font-black tabular-nums text-amber-300">${hb.label}</div>
-                                            <div class="text-[10px] font-black text-amber-200 animate-pulse">● الآن</div>
+                                            <div class="text-[10px] font-black text-amber-200">● الآن</div>
                                         </div>`;
                                 }
                                 if (hb.status === 'pending') {
@@ -2252,37 +2243,37 @@
                     </div>
 
                     <!-- Bottom Row: 4 Metric Pills + Weekly Bar Chart -->
-                    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
-                        <div class="lg:col-span-4 grid grid-cols-2 gap-2.5">
-                            <div class="glass-card rounded-2xl p-3 flex flex-col justify-between">
-                                <span class="text-[11px] font-bold text-slate-400 theme-text-muted">حاضر في الحصص المرصودة</span>
-                                <div class="text-2xl font-black text-emerald-400 tabular-nums">${m.todayPresent}</div>
-                                <div class="text-[10px] font-bold text-emerald-300/80">${m.todayFullTwo} فترتين • ${m.todayOneCheck} فترة</div>
+                    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+                        <div class="lg:col-span-4 grid grid-cols-2 gap-2">
+                            <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between">
+                                <span class="text-[10.5px] font-bold text-slate-400 theme-text-muted">حاضر في الحصص المرصودة</span>
+                                <div class="text-xl font-black text-emerald-400 tabular-nums">${m.todayPresent}</div>
+                                <div class="text-[9.5px] font-bold text-emerald-300/80">${m.todayFullTwo} فترتين • ${m.todayOneCheck} فترة</div>
                             </div>
-                            <div class="glass-card rounded-2xl p-3 flex flex-col justify-between">
-                                <span class="text-[11px] font-bold text-slate-400 theme-text-muted">غياب بالحصص المرصودة</span>
-                                <div class="text-2xl font-black text-rose-400 tabular-nums">${m.todayAbsent}</div>
-                                <div class="text-[10px] font-bold text-rose-300/80">${m.evaluatedTotal > 0 ? Math.round((m.todayAbsent / m.evaluatedTotal) * 100) : 0}% من المرصودين</div>
+                            <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between">
+                                <span class="text-[10.5px] font-bold text-slate-400 theme-text-muted">غياب بالحصص المرصودة</span>
+                                <div class="text-xl font-black text-rose-400 tabular-nums">${m.todayAbsent}</div>
+                                <div class="text-[9.5px] font-bold text-rose-300/80">${m.evaluatedTotal > 0 ? Math.round((m.todayAbsent / m.evaluatedTotal) * 100) : 0}% من المرصودين</div>
                             </div>
-                            <div class="glass-card rounded-2xl p-3 flex flex-col justify-between">
-                                <span class="text-[11px] font-bold text-slate-400 theme-text-muted">لم تبدأ حصصهم / بالانتظار</span>
-                                <div class="text-2xl font-black text-amber-400 tabular-nums">${m.upcomingOrPendingCount}</div>
-                                <div class="text-[10px] font-bold text-amber-300/80">لا يُحسبون كغياب</div>
+                            <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between">
+                                <span class="text-[10.5px] font-bold text-slate-400 theme-text-muted">لم تبدأ حصصهم / بالانتظار</span>
+                                <div class="text-xl font-black text-amber-400 tabular-nums">${m.upcomingOrPendingCount}</div>
+                                <div class="text-[9.5px] font-bold text-amber-300/80">لا يُحسبون كغياب</div>
                             </div>
-                            <div class="glass-card rounded-2xl p-3 flex flex-col justify-between">
-                                <span class="text-[11px] font-bold text-slate-400 theme-text-muted">إجمالي طاقة المتدربين</span>
-                                <div class="text-2xl font-black text-sky-400 tabular-nums">${m.total}</div>
-                                <div class="text-[10px] font-bold text-sky-300/80">متدرب نشط معتمد</div>
+                            <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between">
+                                <span class="text-[10.5px] font-bold text-slate-400 theme-text-muted">إجمالي طاقة المتدربين</span>
+                                <div class="text-xl font-black text-sky-400 tabular-nums">${m.total}</div>
+                                <div class="text-[9.5px] font-bold text-sky-300/80">متدرب نشط معتمد</div>
                             </div>
                         </div>
 
-                        <div class="lg:col-span-8 glass-card rounded-3xl p-4 flex flex-col min-h-[175px]">
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-sm font-black theme-text-main flex items-center gap-2">
+                        <div class="lg:col-span-8 glass-card rounded-3xl p-3.5 flex flex-col min-h-[155px]">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h3 class="text-xs md:text-sm font-black theme-text-main flex items-center gap-2">
                                     <span>📅</span>
                                     <span>مسار الحضور اليومي خلال الأسبوع التدريبي</span>
                                 </h3>
-                                <span class="text-[11px] font-bold text-amber-400">نسبة الحضور (%) لكل يوم</span>
+                                <span class="text-[10.5px] font-bold text-amber-400">نسبة الحضور (%) لكل يوم</span>
                             </div>
                             <div class="flex-1 min-h-0 relative">
                                 <canvas id="dailyTrendChart"></canvas>
@@ -2318,7 +2309,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        animation: { duration: 600 },
+                        animation: { duration: 0 },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -2355,60 +2346,60 @@
             const medalBorders = ['border-amber-400/70 bg-amber-500/10', 'border-slate-300/50 bg-slate-400/10', 'border-orange-400/50 bg-orange-500/10'];
 
             container.innerHTML = `
-                <div class="flex-1 min-h-0 flex flex-col gap-3.5 slide-enter">
+                <div class="flex-1 min-h-0 flex flex-col gap-2.5 slide-enter">
                     <div class="flex items-center justify-between flex-wrap gap-2 shrink-0">
                         <div>
-                            <h2 class="text-xl md:text-2xl font-black theme-text-main flex items-center gap-2">
+                            <h2 class="text-lg md:text-2xl font-black theme-text-main flex items-center gap-2">
                                 <span>🏆</span>
                                 <span>أفضل الشركات حضوراً لهذا الأسبوع</span>
                             </h2>
-                            <p class="text-xs font-bold text-slate-400 theme-text-muted">ترتيب الشركات الراعية حسب معدل الحضور التراكمي خلال ${activeDaysCount} أيام تدريبية هذا الأسبوع</p>
+                            <p class="text-[11px] font-bold text-slate-400 theme-text-muted">ترتيب الشركات الراعية حسب معدل الحضور التراكمي خلال ${activeDaysCount} أيام تدريبية هذا الأسبوع</p>
                         </div>
-                        <span class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-black">${list.length} شركات نشطة</span>
+                        <span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-black">${list.length} شركات نشطة</span>
                     </div>
 
                     <!-- Top 3 Podium Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 shrink-0">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 shrink-0">
                         ${top3.map((c, idx) => `
-                            <div class="glass-card rounded-2xl p-3.5 md:p-4 border-2 ${medalBorders[idx] || 'border-white/10'} flex items-center justify-between gap-3">
-                                <div class="space-y-1 min-w-0">
-                                    <span class="inline-block text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/60 theme-surface-soft border border-white/15">${medals[idx]}</span>
-                                    <h3 class="text-base md:text-xl font-black theme-text-main truncate">${escapeHtml(c.shortName)}</h3>
-                                    <div class="text-[11px] font-bold text-slate-400 theme-text-muted flex items-center gap-2">
+                            <div class="glass-card rounded-2xl p-3 border-2 ${medalBorders[idx] || 'border-white/10'} flex items-center justify-between gap-2.5">
+                                <div class="space-y-0.5 min-w-0">
+                                    <span class="inline-block text-[9.5px] font-black px-2 py-0.5 rounded-full bg-slate-950/60 theme-surface-soft border border-white/15">${medals[idx]}</span>
+                                    <h3 class="text-base md:text-lg font-black theme-text-main truncate">${escapeHtml(c.shortName)}</h3>
+                                    <div class="text-[10.5px] font-bold text-slate-400 theme-text-muted flex items-center gap-2">
                                         <span>👥 ${c.traineesCount} متدرب</span>
                                         <span>•</span>
                                         <span>${c.groupsCount} شعب</span>
                                     </div>
-                                    <div class="text-[10.5px] font-extrabold text-emerald-400">حضور اليوم: ${c.todayRate}% (${c.todayPresent})</div>
+                                    <div class="text-[10px] font-extrabold text-emerald-400">حضور اليوم: ${c.todayRate}% (${c.todayPresent})</div>
                                 </div>
                                 <div class="text-center shrink-0">
-                                    <div class="text-2xl md:text-3xl font-black tabular-nums" style="color:${c.color};">${c.weekRate}%</div>
-                                    <div class="text-[10px] font-bold text-slate-400">معدل الأسبوع</div>
+                                    <div class="text-2xl font-black tabular-nums" style="color:${c.color};">${c.weekRate}%</div>
+                                    <div class="text-[9.5px] font-bold text-slate-400">معدل الأسبوع</div>
                                 </div>
                             </div>
                         `).join('') || '<div class="col-span-3 glass-card rounded-2xl p-6 text-center text-sm font-bold text-slate-400">لا توجد بيانات شركات متاحة حالياً</div>'}
                     </div>
 
                     <!-- Full Ranking Table + Horizontal Chart -->
-                    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                        <div class="lg:col-span-7 glass-card rounded-3xl p-3.5 md:p-4 flex flex-col min-h-0">
-                            <h3 class="text-xs md:text-sm font-black theme-text-main mb-2">📋 الترتيب التفصيلي للشركات</h3>
-                            <div class="flex-1 overflow-y-auto thin-scroll space-y-1.5 pl-1">
+                    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+                        <div class="lg:col-span-7 glass-card rounded-3xl p-3 flex flex-col min-h-0">
+                            <h3 class="text-xs md:text-sm font-black theme-text-main mb-1.5">📋 الترتيب التفصيلي للشركات</h3>
+                            <div class="flex-1 overflow-y-auto thin-scroll space-y-1 pl-1">
                                 ${list.map((c, idx) => `
-                                    <div class="px-3 py-2 rounded-xl bg-slate-950/50 theme-surface-soft border border-white/10 flex items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${idx === 0 ? 'bg-amber-400 text-slate-950' : (idx === 1 ? 'bg-slate-300 text-slate-950' : (idx === 2 ? 'bg-orange-400 text-slate-950' : 'bg-white/10 text-slate-300'))}">${idx + 1}</span>
+                                    <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/50 theme-surface-soft border border-white/10 flex items-center justify-between gap-2.5">
+                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                            <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black shrink-0 ${idx === 0 ? 'bg-amber-400 text-slate-950' : (idx === 1 ? 'bg-slate-300 text-slate-950' : (idx === 2 ? 'bg-orange-400 text-slate-950' : 'bg-white/10 text-slate-300'))}">${idx + 1}</span>
                                             <div class="min-w-0 flex-1">
-                                                <div class="flex items-center justify-between gap-2 mb-1">
-                                                    <span class="font-black text-xs md:text-sm theme-text-main truncate">${escapeHtml(c.shortName)}</span>
+                                                <div class="flex items-center justify-between gap-2 mb-0.5">
+                                                    <span class="font-black text-xs theme-text-main truncate">${escapeHtml(c.shortName)}</span>
                                                     <span class="text-xs font-black tabular-nums" style="color:${c.color};">${c.weekRate}%</span>
                                                 </div>
                                                 <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                                                    <div class="h-full rounded-full transition-all duration-700" style="width:${Math.min(100, c.weekRate)}%; background:${c.color};"></div>
+                                                    <div class="h-full rounded-full" style="width:${Math.min(100, c.weekRate)}%; background:${c.color};"></div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="text-left shrink-0 text-[10.5px] font-bold text-slate-400 tabular-nums leading-tight">
+                                        <div class="text-left shrink-0 text-[10px] font-bold text-slate-400 tabular-nums leading-tight">
                                             <div>اليوم: <b class="text-emerald-400">${c.todayRate}%</b></div>
                                             <div>${c.traineesCount} متدرب</div>
                                         </div>
@@ -2417,8 +2408,8 @@
                             </div>
                         </div>
 
-                        <div class="lg:col-span-5 glass-card rounded-3xl p-4 md:p-5 flex flex-col min-h-[220px]">
-                            <h3 class="text-sm font-black theme-text-main mb-2">📊 مقارنة الأداء الأسبوعي</h3>
+                        <div class="lg:col-span-5 glass-card rounded-3xl p-3.5 flex flex-col min-h-[160px]">
+                            <h3 class="text-xs md:text-sm font-black theme-text-main mb-1.5">📊 مقارنة الأداء الأسبوعي</h3>
                             <div class="flex-1 min-h-0 relative">
                                 <canvas id="companyLeaderboardChart"></canvas>
                             </div>
@@ -2440,14 +2431,14 @@
                             data: list.map(c => c.weekRate),
                             backgroundColor: list.map(c => c.color),
                             borderRadius: 10,
-                            maxBarThickness: 30
+                            maxBarThickness: 28
                         }]
                     },
                     options: {
                         indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        animation: { duration: 0 },
                         scales: {
                             x: {
                                 beginAtZero: true,
@@ -2487,8 +2478,8 @@
                     </div>
 
                     <div class="flex-1 min-h-0 glass-card rounded-2xl overflow-hidden flex flex-col">
-                        <div class="flex-1 overflow-auto thin-scroll fit-check-scroll">
-                            <table class="w-full h-full text-center border-collapse text-[11px]">
+                        <div class="flex-1 overflow-auto thin-scroll">
+                            <table class="w-full min-h-full text-center border-collapse text-[11px]">
                                 <thead class="sticky top-0 z-10">
                                     <tr class="bg-slate-950/90 theme-table-head text-amber-300 font-black border-b border-white/10">
                                         <th class="py-1.5 px-2 border-l border-white/10 min-w-[82px] text-right">القاعة</th>
@@ -2987,86 +2978,6 @@
             `).join('');
         }
 
-        let resizeFitTimer = null;
-        function fitActiveSlideToViewport() {
-            const stage = document.getElementById('slideStage');
-            const container = document.getElementById('slideContentContainer');
-            if (!stage || !container) return;
-            const slideEl = container.firstElementChild;
-            if (!slideEl) return;
-
-            slideEl.style.position = '';
-            slideEl.style.top = '';
-            slideEl.style.left = '';
-            slideEl.style.transform = '';
-            slideEl.style.transformOrigin = '';
-            slideEl.style.width = '';
-            slideEl.style.height = '';
-            slideEl.style.flex = '';
-            container.style.overflow = '';
-
-            if (window.innerWidth < 768) {
-                stage.style.overflowY = 'auto';
-                return;
-            }
-            stage.style.overflowY = 'hidden';
-
-            const rect = container.getBoundingClientRect();
-            const availW = Math.floor(rect.width);
-            const availH = Math.floor(rect.height);
-            if (availW <= 60 || availH <= 60) return;
-
-            slideEl.style.flex = 'none';
-            slideEl.style.height = 'auto';
-            const naturalH = Math.ceil(slideEl.scrollHeight);
-            const naturalW = Math.ceil(slideEl.scrollWidth);
-
-            let extraInnerOverflow = 0;
-            slideEl.querySelectorAll('.fit-check-scroll').forEach(el => {
-                const diff = el.scrollHeight - el.clientHeight;
-                if (diff > 2) extraInnerOverflow = Math.max(extraInnerOverflow, diff);
-            });
-            const neededH = naturalH + extraInnerOverflow;
-
-            if (neededH <= availH && naturalW <= availW) {
-                slideEl.style.flex = '1 1 0%';
-                slideEl.style.height = '';
-                return;
-            }
-
-            const scaleW = availW / Math.max(availW, naturalW);
-            const scaleH = availH / Math.max(availH, neededH);
-            const scale = Math.max(0.52, Math.min(1, scaleW, scaleH) * 0.99);
-            const targetW = Math.floor(availW / scale);
-            const targetH = Math.ceil(neededH);
-
-            container.style.overflow = 'hidden';
-            slideEl.style.position = 'absolute';
-            slideEl.style.top = '0';
-            slideEl.style.left = '50%';
-            slideEl.style.width = `${targetW}px`;
-            slideEl.style.height = `${targetH}px`;
-            slideEl.style.transformOrigin = 'top center';
-            slideEl.style.transform = `translateX(-50%) scale(${scale.toFixed(4)})`;
-
-            Object.values(appState.charts || {}).forEach(ch => {
-                try { ch?.resize('none'); } catch (e) {}
-            });
-        }
-
-        function scheduleFitSlide() {
-            requestAnimationFrame(() => {
-                fitActiveSlideToViewport();
-            });
-        }
-
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeFitTimer);
-            resizeFitTimer = setTimeout(() => {
-                fitActiveSlideToViewport();
-            }, 80);
-        });
-
         function renderCurrentSlide() {
             const container = document.getElementById('slideContentContainer');
             if (!container) return;
@@ -3102,8 +3013,6 @@
                 case 'accredited_courses': renderSlideAccreditedCourses(container); break;
                 default: renderSlideDailyKpi(container);
             }
-
-            scheduleFitSlide();
         }
 
         window.nextSlide = function() {
@@ -3180,7 +3089,6 @@
             if (btn) {
                 btn.title = isFs ? 'إنهاء ملء الشاشة (F)' : 'تكبير الشاشة / ملء الشاشة (F)';
             }
-            setTimeout(fitActiveSlideToViewport, 80);
         }
 
         window.toggleFullscreenMode = function() {
@@ -3253,7 +3161,6 @@
                     document.getElementById('noticeSpotlightMessage').textContent = n.message;
                 }
             }
-            if (typeof scheduleFitSlide === 'function') scheduleFitSlide();
         }
 
         window.dismissNoticeSpotlight = function() {
@@ -3512,7 +3419,7 @@
         function startPresentationLoops() {
             updateLiveClock();
 
-            // 1-second loop: Clock & silent 60s sync countdown
+            // Single 1-second timer (lightweight for Smart TV CPUs): clock, 60s sync, and slide rotation
             setInterval(() => {
                 updateLiveClock();
 
@@ -3522,24 +3429,20 @@
                         syncAllData(false);
                     }
                 }
+
+                if (!isRotationLocked() && document.getElementById('controlPanelModal')?.classList.contains('hidden')) {
+                    const enabled = getEnabledSlides();
+                    if (enabled.length > 1) {
+                        const currentSlide = enabled[appState.currentSlideIdx] || enabled[0];
+                        const targetMs = getActiveSlideDurationSeconds(currentSlide.id) * 1000;
+                        appState.slideElapsedMs += 1000;
+                        if (appState.slideElapsedMs >= targetMs) {
+                            appState.slideElapsedMs = 0;
+                            window.nextSlide();
+                        }
+                    }
+                }
             }, 1000);
-
-            // 200ms slide rotation loop (without progress bar)
-            setInterval(() => {
-                if (isRotationLocked() || !document.getElementById('controlPanelModal')?.classList.contains('hidden')) {
-                    return;
-                }
-                const enabled = getEnabledSlides();
-                if (enabled.length <= 1) return;
-                const currentSlide = enabled[appState.currentSlideIdx] || enabled[0];
-                const targetMs = getActiveSlideDurationSeconds(currentSlide.id) * 1000;
-                appState.slideElapsedMs += 200;
-
-                if (appState.slideElapsedMs >= targetMs) {
-                    appState.slideElapsedMs = 0;
-                    window.nextSlide();
-                }
-            }, 200);
         }
 
         // ─── Keyboard Shortcuts for Executive Control ─────────────────────────
