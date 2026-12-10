@@ -261,6 +261,8 @@ export default async function handler(req, res) {
         virtualClassrooms: syncStates['sys_virtual_classrooms_v1'] || null,
         archiveData: syncStates['sys_archive_data_v1'] || null,
         lmsCourses: syncStates['sys_lms_courses_v2'] || null,
+        accreditedCourses: syncStates['sys_inst_accredited_courses_v1'] || null,
+        directorDisplayConfig: syncStates['sys_director_display_config_v1'] || null,
         leaveRequests: syncStates['sys_leave_requests_v1'] || null,
         officialHolidays: syncStates['bgti_official_holidays_v1'] || null,
         totalSubmissions: submissionsList.length,
