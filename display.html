@@ -77,10 +77,18 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            height: 100vh;
+            height: 100dvh;
             width: 100vw;
             user-select: none;
             transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        @media (max-width: 767px) {
+            body {
+                height: auto;
+                min-height: 100dvh;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
         }
 
         /* Ambient Luxury Mesh Background */
@@ -106,9 +114,9 @@
         .glass-card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.42);
         }
 
         html.light-theme .glass-card {
@@ -136,20 +144,18 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Smooth Slide Entrance Animation */
+        /* Smooth Slide Entrance Animation (opacity-only so auto-fit transform never conflicts) */
         @keyframes slideEnter {
             0% {
                 opacity: 0;
-                transform: translateY(14px) scale(0.99);
             }
             100% {
                 opacity: 1;
-                transform: translateY(0) scale(1);
             }
         }
 
         .slide-enter {
-            animation: slideEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: slideEnter 0.32s ease-out;
         }
 
         /* Red Alert Pulse for Unmarked Trainers */
@@ -212,48 +218,48 @@
     <div class="ambient-bg"></div>
 
     <!-- =================================================================== -->
-    <!-- TOP EXECUTIVE HEADER BAR (Ultra-Clean Presentation View) -->
+    <!-- TOP EXECUTIVE HEADER BAR (Single-Row Ultra-Clean Presentation View) -->
     <!-- =================================================================== -->
-    <header class="relative z-20 shrink-0 px-4 md:px-6 pt-3 pb-2.5">
-        <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 relative">
+    <header class="relative z-20 shrink-0 px-3 md:px-5 pt-2 pb-1.5">
+        <div class="glass-card rounded-2xl px-3.5 py-2 flex flex-nowrap items-center justify-between gap-2 relative">
             <!-- Brand & Title (Double-click logo to open hidden Director Control Panel) -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div ondblclick="openControlPanel('checklist')" title="معهد الذهب الأسود للتدريب" class="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-slate-950/90 border border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-lg cursor-default">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div ondblclick="openControlPanel('checklist')" title="معهد الذهب الأسود للتدريب" class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-slate-950/90 border border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-lg cursor-default">
                     <img src="logo.png" alt="BGTI" class="w-full h-full object-contain" onerror="this.src='assets/bgti_logo.png'; this.onerror=function(){this.style.display='none';}">
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-sm md:text-lg font-black tracking-tight theme-text-main truncate">
+                    <div class="flex items-center gap-2 flex-nowrap">
+                        <h1 class="text-sm md:text-base font-black tracking-tight theme-text-main truncate">
                             معهد الذهب الأسود العالي للتدريب <span class="text-amber-400">— فرع عنك</span>
                         </h1>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-300 border border-amber-400/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                        <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-300 border border-amber-400/30 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                             <span>شاشة العرض التنفيذية</span>
                         </span>
                     </div>
-                    <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400 theme-text-muted mt-0.5">
-                        <span id="headerSlideNameBadge" class="text-amber-300 font-black">المؤشرات اليومية</span>
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400 theme-text-muted mt-0.5 truncate">
+                        <span id="headerSlideNameBadge" class="text-amber-300 font-black truncate">المؤشرات اليومية</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Center: Subtle Slide Indicators -->
-            <nav id="slideNavDots" class="hidden xl:flex items-center gap-1.5 bg-slate-950/50 theme-surface-soft px-2.5 py-1.5 rounded-xl border border-white/10">
+            <!-- Center: Subtle Compact Slide Indicators -->
+            <nav id="slideNavDots" class="hidden xl:flex items-center gap-1 bg-slate-950/50 theme-surface-soft px-2 py-1 rounded-xl border border-white/10 shrink-0">
                 <!-- Populated by JS -->
             </nav>
 
             <!-- Left: Live Date & Clock (English Numerals) + Visible Fullscreen Toggle + Hidden Hover Control Trigger -->
             <div class="flex items-center gap-2 shrink-0 relative">
-                <div class="flex flex-col items-end px-3.5 py-1.5 rounded-xl bg-slate-950/55 theme-surface-soft border border-white/10">
+                <div class="flex flex-col items-end px-3 py-1 rounded-xl bg-slate-950/55 theme-surface-soft border border-white/10">
                     <div class="flex items-center gap-2">
-                        <span id="liveClockTime" dir="ltr" class="text-base md:text-lg font-black text-amber-400 tabular-nums leading-none font-mono">--:--:--</span>
-                        <span id="liveDayBadge" class="text-[10.5px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">---</span>
+                        <span id="liveClockTime" dir="ltr" class="text-sm md:text-base font-black text-amber-400 tabular-nums leading-none font-mono">--:--:--</span>
+                        <span id="liveDayBadge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">---</span>
                     </div>
-                    <div id="liveDateText" dir="rtl" class="text-[11px] font-bold text-slate-300 theme-text-muted mt-0.5 tabular-nums font-mono">---</div>
+                    <div id="liveDateText" dir="rtl" class="text-[10.5px] font-bold text-slate-300 theme-text-muted mt-0.5 tabular-nums font-mono">---</div>
                 </div>
 
                 <!-- Always-Visible Sleek Fullscreen Button -->
-                <button type="button" id="btnFullscreenToggle" onclick="toggleFullscreenMode()" title="تكبير الشاشة / ملء الشاشة (F)" aria-label="تكبير الشاشة" class="w-10 h-10 rounded-xl bg-slate-950/60 theme-surface-soft hover:bg-amber-500 hover:text-slate-950 border border-white/15 hover:border-amber-400 flex items-center justify-center text-slate-200 transition cursor-pointer shrink-0 shadow-md">
+                <button type="button" id="btnFullscreenToggle" onclick="toggleFullscreenMode()" title="تكبير الشاشة / ملء الشاشة (F)" aria-label="تكبير الشاشة" class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-950/60 theme-surface-soft hover:bg-amber-500 hover:text-slate-950 border border-white/15 hover:border-amber-400 flex items-center justify-center text-slate-200 transition cursor-pointer shrink-0 shadow-md">
                     <svg id="fullscreenExpandIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
                     </svg>
@@ -294,8 +300,8 @@
     <!-- =================================================================== -->
     <!-- MAIN PRESENTATION SLIDE STAGE -->
     <!-- =================================================================== -->
-    <main id="slideStage" class="relative z-10 flex-1 min-h-0 px-4 md:px-6 pb-3 flex flex-col">
-        <div id="slideContentContainer" class="flex-1 min-h-0 flex flex-col">
+    <main id="slideStage" class="relative z-10 flex-1 min-h-0 px-3 md:px-5 pb-2 flex flex-col overflow-hidden">
+        <div id="slideContentContainer" class="flex-1 min-h-0 flex flex-col relative">
             <!-- Active Slide Rendered Here -->
         </div>
     </main>
@@ -303,7 +309,7 @@
     <!-- =================================================================== -->
     <!-- COMPACT BOTTOM STATUS TICKER / FOOTER -->
     <!-- =================================================================== -->
-    <footer id="displayFooterBar" class="relative z-20 shrink-0 px-4 md:px-6 pb-2.5">
+    <footer id="displayFooterBar" class="relative z-20 shrink-0 px-3 md:px-5 pb-2">
         <div class="glass-card rounded-xl px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-400 theme-text-muted">
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="flex items-center gap-1.5">
@@ -2464,32 +2470,32 @@
             const currentHourIdx = getEffectiveHourIndex();
 
             container.innerHTML = `
-                <div class="flex-1 min-h-0 flex flex-col gap-3 slide-enter">
+                <div class="flex-1 min-h-0 flex flex-col gap-2 slide-enter">
                     <div class="flex items-center justify-between flex-wrap gap-2 shrink-0">
                         <div>
-                            <h2 class="text-xl md:text-2xl font-black theme-text-main flex items-center gap-2">
+                            <h2 class="text-lg md:text-2xl font-black theme-text-main flex items-center gap-2">
                                 <span>🗓️</span>
                                 <span>الجدول الدراسي المبسط (القاعات والشركات)</span>
                             </h2>
-                            <p class="text-xs font-bold text-slate-400 theme-text-muted">توزيع القاعات والمعامل حسب الشركات والمجموعات على مدار ساعات الدوام الرسمية</p>
+                            <p class="text-[11px] font-bold text-slate-400 theme-text-muted">توزيع القاعات والمعامل حسب الشركات والمجموعات على مدار ساعات الدوام الرسمية</p>
                         </div>
-                        <div class="flex items-center gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             ${Object.values(COMPANY_THEME).slice(0, 6).map(cm => `
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black border ${cm.badge}">${escapeHtml(cm.short)}</span>
+                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black border ${cm.badge}">${escapeHtml(cm.short)}</span>
                             `).join('')}
                         </div>
                     </div>
 
-                    <div class="flex-1 min-h-0 glass-card rounded-3xl overflow-hidden flex flex-col">
-                        <div class="flex-1 overflow-auto thin-scroll">
-                            <table class="w-full h-full text-center border-collapse text-xs">
+                    <div class="flex-1 min-h-0 glass-card rounded-2xl overflow-hidden flex flex-col">
+                        <div class="flex-1 overflow-auto thin-scroll fit-check-scroll">
+                            <table class="w-full h-full text-center border-collapse text-[11px]">
                                 <thead class="sticky top-0 z-10">
                                     <tr class="bg-slate-950/90 theme-table-head text-amber-300 font-black border-b border-white/10">
-                                        <th class="p-2.5 border-l border-white/10 min-w-[100px] text-right">القاعة</th>
+                                        <th class="py-1.5 px-2 border-l border-white/10 min-w-[82px] text-right">القاعة</th>
                                         ${SCHEDULE_HOURS.map((hr, idx) => `
-                                            <th class="p-2 border-l border-white/10 min-w-[115px] ${idx === currentHourIdx ? 'bg-amber-500/25 text-amber-300 ring-inset ring-2 ring-amber-400/60' : ''}">
+                                            <th class="py-1.5 px-1.5 border-l border-white/10 min-w-[100px] ${idx === currentHourIdx ? 'bg-amber-500/25 text-amber-300 ring-inset ring-2 ring-amber-400/60' : ''}">
                                                 <div class="tabular-nums">${hr}</div>
-                                                ${idx === currentHourIdx ? '<div class="text-[9px] text-emerald-300 font-black mt-0.5">● الساعة الآن</div>' : ''}
+                                                ${idx === currentHourIdx ? '<div class="text-[8.5px] text-emerald-300 font-black leading-none mt-0.5">● الساعة الآن</div>' : ''}
                                             </th>
                                         `).join('')}
                                     </tr>
@@ -2497,18 +2503,18 @@
                                 <tbody class="divide-y divide-white/10">
                                     ${rooms.map(rm => `
                                         <tr class="hover:bg-white/5 theme-table-row transition">
-                                            <td class="p-2.5 border-l border-white/10 text-right font-black text-amber-300 bg-slate-950/35 theme-surface-soft whitespace-nowrap">${escapeHtml(rm.room)}</td>
+                                            <td class="py-1 px-2 border-l border-white/10 text-right font-black text-amber-300 bg-slate-950/35 theme-surface-soft whitespace-nowrap">${escapeHtml(rm.room)}</td>
                                             ${rm.hours.map((slot, hIdx) => {
                                                 const isNow = hIdx === currentHourIdx;
                                                 if (slot.groups.length === 0) {
-                                                    return `<td class="p-1.5 border-l border-white/10 ${isNow ? 'bg-amber-500/10' : ''} text-slate-500 text-[10px] font-bold">${slot.isReview ? '<span class="opacity-60">مراجعة</span>' : '—'}</td>`;
+                                                    return `<td class="py-1 px-1 border-l border-white/10 ${isNow ? 'bg-amber-500/10' : ''} text-slate-500 text-[9.5px] font-bold">${slot.isReview ? '<span class="opacity-60">مراجعة</span>' : '—'}</td>`;
                                                 }
                                                 return `
-                                                    <td class="p-1.5 border-l border-white/10 ${isNow ? 'bg-amber-500/15' : ''} align-middle">
-                                                        <div class="flex flex-col gap-1 items-center justify-center">
+                                                    <td class="py-1 px-1 border-l border-white/10 ${isNow ? 'bg-amber-500/15' : ''} align-middle">
+                                                        <div class="flex flex-wrap gap-1 items-center justify-center">
                                                             ${slot.groups.map(g => {
                                                                 const meta = getCompanyMeta(detectCompany(g));
-                                                                return `<span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-black leading-tight whitespace-nowrap ${meta.badge}" title="${escapeHtml(meta.short)}">${escapeHtml(g)}</span>`;
+                                                                return `<span class="px-1.5 py-0.5 rounded-md border text-[9.5px] font-black leading-none whitespace-nowrap ${meta.badge}" title="${escapeHtml(meta.short)}">${escapeHtml(g)}</span>`;
                                                             }).join('')}
                                                         </div>
                                                     </td>
@@ -2701,8 +2707,13 @@
                 `);
             }
 
+            const totalAuditCards = audit.missingTrainers.length + audit.completedTrainers.length;
+            const auditGridCols = totalAuditCards >= 9
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+
             container.innerHTML = `
-                <div class="flex-1 min-h-0 flex flex-col gap-3.5 slide-enter">
+                <div class="flex-1 min-h-0 flex flex-col gap-2.5 slide-enter">
                     <!-- Period Switcher Pills -->
                     <div class="flex items-center justify-between flex-wrap gap-2 shrink-0">
                         <div class="text-xs font-black text-slate-400 theme-text-muted flex items-center gap-2">
@@ -2716,37 +2727,37 @@
                     </div>
 
                     <!-- Hero Audit Alert Banner -->
-                    <div class="rounded-3xl p-5 border-2 ${heroBannerClass} flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shrink-0">
-                        <div class="flex items-center gap-4">
-                            <div class="text-4xl md:text-5xl shrink-0">${heroIcon}</div>
-                            <div class="space-y-1">
-                                <h2 class="text-xl md:text-2xl font-black leading-snug">${heroTitle}</h2>
-                                <p class="text-xs md:text-sm font-bold opacity-90">${heroSub}</p>
+                    <div class="rounded-2xl p-3.5 md:p-4 border-2 ${heroBannerClass} flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shrink-0">
+                        <div class="flex items-center gap-3.5">
+                            <div class="text-3xl md:text-4xl shrink-0">${heroIcon}</div>
+                            <div class="space-y-0.5">
+                                <h2 class="text-lg md:text-xl font-black leading-snug">${heroTitle}</h2>
+                                <p class="text-xs font-bold opacity-90">${heroSub}</p>
                             </div>
                         </div>
-                        <div class="px-5 py-2.5 rounded-2xl bg-black/30 border border-white/15 text-center shrink-0">
+                        <div class="px-4 py-2 rounded-xl bg-black/30 border border-white/15 text-center shrink-0">
                             <div class="text-[10px] font-bold opacity-80">نسبة حضور الفترة</div>
-                            <div class="text-2xl md:text-3xl font-black tabular-nums">${audit.overallPeriodRate}%</div>
+                            <div class="text-xl md:text-2xl font-black tabular-nums">${audit.overallPeriodRate}%</div>
                         </div>
                     </div>
 
                     <!-- Trainers Cards Grid: Missing Trainers FIRST in RED -->
-                    <div class="flex-1 min-h-0 overflow-y-auto thin-scroll">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div class="flex-1 min-h-0 overflow-y-auto thin-scroll fit-check-scroll">
+                        <div class="grid ${auditGridCols} gap-2">
                             ${audit.missingTrainers.map(mt => `
-                                <div class="rounded-2xl p-3 border-2 border-rose-500 bg-rose-600/20 text-rose-100 red-alert-pulse flex flex-col justify-between gap-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🔴 لم يحضّر المتدربين</span>
-                                        <span class="text-xs font-black text-rose-200">${escapeHtml(mt.room)}</span>
+                                <div class="rounded-2xl p-2.5 border-2 border-rose-500 bg-rose-600/20 text-rose-100 red-alert-pulse flex flex-col justify-between gap-1.5">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[9.5px] font-black">🔴 لم يحضّر المتدربين</span>
+                                        <span class="text-[11px] font-black text-rose-200">${escapeHtml(mt.room)}</span>
                                     </div>
                                     <div>
-                                        <div class="text-sm md:text-base font-black text-white">أ. ${escapeHtml(mt.trainerName)}</div>
-                                        <div class="text-[11px] font-bold text-rose-200">${escapeHtml(mt.course)}</div>
+                                        <div class="text-xs md:text-sm font-black text-white">أ. ${escapeHtml(mt.trainerName)}</div>
+                                        <div class="text-[10.5px] font-bold text-rose-200">${escapeHtml(mt.course)}</div>
                                     </div>
                                     <div class="flex flex-wrap gap-1">
-                                        ${mt.regularGroups.map(g => `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-400/50 text-[10px] font-black text-rose-200">${escapeHtml(g)}</span>`).join('')}
+                                        ${mt.regularGroups.map(g => `<span class="px-1.5 py-0.5 rounded-md bg-rose-950/80 border border-rose-400/50 text-[9.5px] font-black text-rose-200">${escapeHtml(g)}</span>`).join('')}
                                     </div>
-                                    <div class="pt-1.5 border-t border-rose-400/30 flex items-center justify-between text-[11px] font-black">
+                                    <div class="pt-1 border-t border-rose-400/30 flex items-center justify-between text-[10.5px] font-black">
                                         <span>المرصود: 0 من ${mt.totalTrainees}</span>
                                         <span class="text-rose-300">تنبيه فوري</span>
                                     </div>
@@ -2754,19 +2765,19 @@
                             `).join('')}
 
                             ${audit.completedTrainers.map(ct => `
-                                <div class="glass-card rounded-2xl p-3 border ${ct.rate >= 85 ? 'border-emerald-500/40' : 'border-amber-500/40'} flex flex-col justify-between gap-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-black ${ct.rate >= 85 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'}">✓ تم التحضير (${ct.rate}%)</span>
-                                        <span class="text-xs font-black text-amber-300">${escapeHtml(ct.room)}</span>
+                                <div class="glass-card rounded-2xl p-2.5 border ${ct.rate >= 85 ? 'border-emerald-500/40' : 'border-amber-500/40'} flex flex-col justify-between gap-1.5">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-lg text-[9.5px] font-black ${ct.rate >= 85 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'}">✓ تم التحضير (${ct.rate}%)</span>
+                                        <span class="text-[11px] font-black text-amber-300">${escapeHtml(ct.room)}</span>
                                     </div>
                                     <div>
-                                        <div class="text-sm font-black theme-text-main">أ. ${escapeHtml(ct.trainerName)}</div>
-                                        <div class="text-[11px] font-bold text-slate-400 theme-text-muted">${escapeHtml(ct.course)}</div>
+                                        <div class="text-xs md:text-sm font-black theme-text-main">أ. ${escapeHtml(ct.trainerName)}</div>
+                                        <div class="text-[10.5px] font-bold text-slate-400 theme-text-muted">${escapeHtml(ct.course)}</div>
                                     </div>
                                     <div class="flex flex-wrap gap-1">
-                                        ${ct.regularGroups.map(g => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-black theme-text-main">${escapeHtml(g)}</span>`).join('')}
+                                        ${ct.regularGroups.map(g => `<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[9.5px] font-black theme-text-main">${escapeHtml(g)}</span>`).join('')}
                                     </div>
-                                    <div class="pt-1.5 border-t border-white/10 flex items-center justify-between text-[10.5px] font-bold text-slate-400">
+                                    <div class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-400">
                                         <span>الحاضرون: <b class="text-emerald-400">${ct.presentCount}</b> / ${ct.totalTrainees}</span>
                                         <span class="${ct.rate >= 85 ? 'text-emerald-400' : 'text-amber-400'}">${ct.rate >= 85 ? 'ممتاز' : 'مقبول'}</span>
                                     </div>
@@ -2798,7 +2809,7 @@
                         </div>
                     </div>
 
-                    <div class="flex-1 min-h-0 flex flex-col justify-center">
+                    <div class="flex-1 min-h-0 flex flex-col justify-start overflow-y-auto thin-scroll fit-check-scroll">
                         ${topList.length === 0 ? `
                             <div class="glass-card rounded-3xl p-10 text-center text-sm font-bold text-slate-400">لا توجد بيانات حضور متدربين مسجلة بعد</div>
                         ` : `
@@ -2847,14 +2858,14 @@
             const pageCourses = savedCourses.slice(curPage * pageSize, (curPage + 1) * pageSize);
 
             container.innerHTML = `
-                <div class="flex-1 min-h-0 flex flex-col gap-3 slide-enter">
+                <div class="flex-1 min-h-0 flex flex-col gap-2.5 slide-enter">
                     <div class="flex items-center justify-between flex-wrap gap-2 shrink-0">
                         <div>
-                            <h2 class="text-xl md:text-2xl font-black theme-text-main flex items-center gap-2">
+                            <h2 class="text-lg md:text-2xl font-black theme-text-main flex items-center gap-2">
                                 <span>🎓</span>
                                 <span>الدورات المعتمدة والبرامج التدريبية (TVTC)</span>
                             </h2>
-                            <p class="text-xs font-bold text-slate-400 theme-text-muted">استعراض الدورات المعتمدة المسجلة في النظام والبرامج الرسمية المعتمدة من المؤسسة العامة للتدريب التقني والمهني</p>
+                            <p class="text-[11px] font-bold text-slate-400 theme-text-muted">استعراض الدورات المعتمدة المسجلة في النظام والبرامج الرسمية المعتمدة من المؤسسة العامة للتدريب التقني والمهني</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
                             ${totalPages > 1 ? `
@@ -2864,22 +2875,22 @@
                                     <button type="button" onclick="changeCoursesPage(1)" class="px-2 py-0.5 rounded-lg hover:bg-white/10 text-xs font-black cursor-pointer">◀</button>
                                 </div>
                             ` : ''}
-                            <span class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">دورات محفوظة: ${savedCourses.length}</span>
-                            <span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-black">برامج TVTC: ${OFFICIAL_TVTC_PROGRAMS.length}</span>
-                            ${totalEnrolled > 0 ? `<span class="px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-black">المتدربون بالدورات: ${totalEnrolled}</span>` : ''}
+                            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">دورات محفوظة: ${savedCourses.length}</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-black">برامج TVTC: ${OFFICIAL_TVTC_PROGRAMS.length}</span>
+                            ${totalEnrolled > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-black">المتدربون بالدورات: ${totalEnrolled}</span>` : ''}
                         </div>
                     </div>
 
                     ${savedCourses.length > 0 ? `
-                    <!-- Live Saved Accredited Courses Grid -->
-                    <div class="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 flex-1 min-h-0">
+                    <!-- Live Saved Accredited Courses Grid (Zero Overlap) -->
+                    <div class="flex-1 min-h-0 flex flex-col justify-between gap-2 fit-check-scroll">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                             ${pageCourses.map(c => {
                                 const isActive = (c.courseStatus || 'سارية') === 'سارية';
                                 const count = Array.isArray(c.trainees) ? c.trainees.length : 0;
                                 const compMeta = getCompanyMeta(detectCompany(c.companyName || c.groupName || ''));
                                 return `
-                                    <div class="glass-card rounded-2xl p-3 border ${isActive ? 'border-emerald-500/35' : 'border-white/10'} flex flex-col justify-between gap-2">
+                                    <div class="glass-card rounded-2xl p-2.5 border ${isActive ? 'border-emerald-500/35' : 'border-white/10'} flex flex-col justify-between gap-1.5">
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[10px] font-mono font-black">دورة #${escapeHtml(c.courseNumber || 'معتمدة')}</span>
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-slate-500/20 text-slate-300 border border-slate-400/30'}">${escapeHtml(c.courseStatus || 'سارية')}</span>
@@ -2887,11 +2898,11 @@
                                         <div>
                                             <h3 class="text-xs md:text-sm font-black theme-text-main leading-snug truncate">${escapeHtml(c.courseName || 'دورة تدريبية معتمدة')}</h3>
                                             <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                ${c.groupName ? `<span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${compMeta.badge}">${escapeHtml(c.groupName)}</span>` : ''}
-                                                <span class="text-[10px] font-bold text-slate-400 theme-text-muted">${escapeHtml(c.programType || 'دورة تطويرية')} • ${escapeHtml(c.trainingMode || 'حضوري')}</span>
+                                                ${c.groupName ? `<span class="px-2 py-0.5 rounded-md border text-[9.5px] font-black ${compMeta.badge}">${escapeHtml(c.groupName)}</span>` : ''}
+                                                <span class="text-[9.5px] font-bold text-slate-400 theme-text-muted">${escapeHtml(c.programType || 'دورة تطويرية')} • ${escapeHtml(c.trainingMode || 'حضوري')}</span>
                                             </div>
                                         </div>
-                                        <div class="pt-1.5 border-t border-white/10 flex items-center justify-between text-[10.5px] font-bold text-slate-400 tabular-nums">
+                                        <div class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-400 tabular-nums">
                                             <span>📅 ${escapeHtml(c.startDate || '—')} ← ${escapeHtml(c.endDate || '—')}</span>
                                             <span class="text-sky-300 font-black">👥 ${count} متدرب</span>
                                         </div>
@@ -2901,17 +2912,17 @@
                         </div>
 
                         <!-- Official TVTC Programs Strip -->
-                        <div class="glass-card rounded-2xl p-3 border border-amber-400/25 shrink-0">
-                            <div class="text-[11px] font-black text-amber-300 mb-1.5 flex items-center gap-2">
+                        <div class="glass-card rounded-2xl p-2.5 border border-amber-400/25 shrink-0">
+                            <div class="text-[10.5px] font-black text-amber-300 mb-1 flex items-center gap-2">
                                 <span>🏅</span>
                                 <span>البرامج التدريبية الرسمية المعتمدة للمعهد (TVTC):</span>
                             </div>
-                            <div class="flex flex-wrap gap-1.5">
+                            <div class="flex flex-wrap gap-1">
                                 ${OFFICIAL_TVTC_PROGRAMS.map(p => `
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-950/55 theme-surface-soft border border-white/10 text-[11px] font-bold flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-lg bg-slate-950/55 theme-surface-soft border border-white/10 text-[10px] font-bold flex items-center gap-1">
                                         <span class="text-amber-400 font-black">${p.no}.</span>
                                         <span class="theme-text-main">${escapeHtml(p.name)}</span>
-                                        <span class="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-slate-300">${escapeHtml(p.type)}</span>
+                                        <span class="text-[8.5px] px-1 py-0.2 rounded bg-white/10 text-slate-300">${escapeHtml(p.type)}</span>
                                     </span>
                                 `).join('')}
                             </div>
@@ -2976,6 +2987,86 @@
             `).join('');
         }
 
+        let resizeFitTimer = null;
+        function fitActiveSlideToViewport() {
+            const stage = document.getElementById('slideStage');
+            const container = document.getElementById('slideContentContainer');
+            if (!stage || !container) return;
+            const slideEl = container.firstElementChild;
+            if (!slideEl) return;
+
+            slideEl.style.position = '';
+            slideEl.style.top = '';
+            slideEl.style.left = '';
+            slideEl.style.transform = '';
+            slideEl.style.transformOrigin = '';
+            slideEl.style.width = '';
+            slideEl.style.height = '';
+            slideEl.style.flex = '';
+            container.style.overflow = '';
+
+            if (window.innerWidth < 768) {
+                stage.style.overflowY = 'auto';
+                return;
+            }
+            stage.style.overflowY = 'hidden';
+
+            const rect = container.getBoundingClientRect();
+            const availW = Math.floor(rect.width);
+            const availH = Math.floor(rect.height);
+            if (availW <= 60 || availH <= 60) return;
+
+            slideEl.style.flex = 'none';
+            slideEl.style.height = 'auto';
+            const naturalH = Math.ceil(slideEl.scrollHeight);
+            const naturalW = Math.ceil(slideEl.scrollWidth);
+
+            let extraInnerOverflow = 0;
+            slideEl.querySelectorAll('.fit-check-scroll').forEach(el => {
+                const diff = el.scrollHeight - el.clientHeight;
+                if (diff > 2) extraInnerOverflow = Math.max(extraInnerOverflow, diff);
+            });
+            const neededH = naturalH + extraInnerOverflow;
+
+            if (neededH <= availH && naturalW <= availW) {
+                slideEl.style.flex = '1 1 0%';
+                slideEl.style.height = '';
+                return;
+            }
+
+            const scaleW = availW / Math.max(availW, naturalW);
+            const scaleH = availH / Math.max(availH, neededH);
+            const scale = Math.max(0.52, Math.min(1, scaleW, scaleH) * 0.99);
+            const targetW = Math.floor(availW / scale);
+            const targetH = Math.ceil(neededH);
+
+            container.style.overflow = 'hidden';
+            slideEl.style.position = 'absolute';
+            slideEl.style.top = '0';
+            slideEl.style.left = '50%';
+            slideEl.style.width = `${targetW}px`;
+            slideEl.style.height = `${targetH}px`;
+            slideEl.style.transformOrigin = 'top center';
+            slideEl.style.transform = `translateX(-50%) scale(${scale.toFixed(4)})`;
+
+            Object.values(appState.charts || {}).forEach(ch => {
+                try { ch?.resize('none'); } catch (e) {}
+            });
+        }
+
+        function scheduleFitSlide() {
+            requestAnimationFrame(() => {
+                fitActiveSlideToViewport();
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeFitTimer);
+            resizeFitTimer = setTimeout(() => {
+                fitActiveSlideToViewport();
+            }, 80);
+        });
+
         function renderCurrentSlide() {
             const container = document.getElementById('slideContentContainer');
             if (!container) return;
@@ -3011,6 +3102,8 @@
                 case 'accredited_courses': renderSlideAccreditedCourses(container); break;
                 default: renderSlideDailyKpi(container);
             }
+
+            scheduleFitSlide();
         }
 
         window.nextSlide = function() {
@@ -3087,6 +3180,7 @@
             if (btn) {
                 btn.title = isFs ? 'إنهاء ملء الشاشة (F)' : 'تكبير الشاشة / ملء الشاشة (F)';
             }
+            setTimeout(fitActiveSlideToViewport, 80);
         }
 
         window.toggleFullscreenMode = function() {
@@ -3159,6 +3253,7 @@
                     document.getElementById('noticeSpotlightMessage').textContent = n.message;
                 }
             }
+            if (typeof scheduleFitSlide === 'function') scheduleFitSlide();
         }
 
         window.dismissNoticeSpotlight = function() {
