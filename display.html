@@ -212,13 +212,13 @@
     <div class="ambient-bg"></div>
 
     <!-- =================================================================== -->
-    <!-- TOP EXECUTIVE HEADER BAR -->
+    <!-- TOP EXECUTIVE HEADER BAR (Ultra-Clean Presentation View) -->
     <!-- =================================================================== -->
-    <header class="relative z-20 shrink-0 px-4 md:px-6 pt-3 pb-2">
-        <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand & Title -->
+    <header class="relative z-20 shrink-0 px-4 md:px-6 pt-3 pb-2.5">
+        <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 relative">
+            <!-- Brand & Title (Double-click logo to open hidden Director Control Panel) -->
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-slate-950/90 border border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-lg">
+                <div ondblclick="openControlPanel('checklist')" title="معهد الذهب الأسود للتدريب" class="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-slate-950/90 border border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-lg cursor-default">
                     <img src="logo.png" alt="BGTI" class="w-full h-full object-contain" onerror="this.src='assets/bgti_logo.png'; this.onerror=function(){this.style.display='none';}">
                 </div>
                 <div class="min-w-0">
@@ -233,71 +233,34 @@
                     </div>
                     <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400 theme-text-muted mt-0.5">
                         <span id="headerSlideNameBadge" class="text-amber-300 font-black">المؤشرات اليومية</span>
-                        <span>•</span>
-                        <span id="headerDataSourceBadge" class="truncate">جاري الاتصال بمصادر البيانات...</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Center: Live Slide Navigation Pills -->
+            <!-- Center: Subtle Slide Indicators -->
             <nav id="slideNavDots" class="hidden xl:flex items-center gap-1.5 bg-slate-950/50 theme-surface-soft px-2.5 py-1.5 rounded-xl border border-white/10">
                 <!-- Populated by JS -->
             </nav>
 
-            <!-- Right: Clock, 1-Min Sync Status, & Quick Controls -->
-            <div class="flex items-center gap-2 md:gap-3 shrink-0">
-                <!-- Live Date & Clock -->
-                <div class="hidden sm:flex flex-col items-end px-3 py-1 rounded-xl bg-slate-950/50 theme-surface-soft border border-white/10">
+            <!-- Left: Live Date & Clock (English Numerals) + Hidden Hover Control Trigger -->
+            <div class="flex items-center gap-2 shrink-0 relative">
+                <div class="flex flex-col items-end px-3.5 py-1.5 rounded-xl bg-slate-950/55 theme-surface-soft border border-white/10">
                     <div class="flex items-center gap-2">
-                        <span id="liveClockTime" class="text-sm md:text-base font-black text-amber-400 tabular-nums leading-none">--:--:--</span>
-                        <span id="liveDayBadge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">---</span>
+                        <span id="liveClockTime" dir="ltr" class="text-base md:text-lg font-black text-amber-400 tabular-nums leading-none font-mono">--:--:--</span>
+                        <span id="liveDayBadge" class="text-[10.5px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">---</span>
                     </div>
-                    <div id="liveDateText" class="text-[10px] font-bold text-slate-400 theme-text-muted mt-0.5 tabular-nums">---</div>
+                    <div id="liveDateText" dir="rtl" class="text-[11px] font-bold text-slate-300 theme-text-muted mt-0.5 tabular-nums font-mono">---</div>
                 </div>
 
-                <!-- 1-Minute Auto Sync Pill -->
-                <button type="button" onclick="triggerManualSync()" title="مزامنة فورية للبيانات الآن (R)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 transition cursor-pointer group">
-                    <span id="syncPulseDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                    <div class="text-right leading-tight">
-                        <div class="text-[10px] font-black flex items-center gap-1">
-                            <span id="syncStatusText">مزامنة كل دقيقة</span>
-                            <span id="syncCountdownBadge" class="font-mono tabular-nums bg-emerald-950/80 text-emerald-300 px-1.5 py-0.2 rounded text-[10px]">60ث</span>
-                        </div>
-                        <div id="lastSyncTimeLabel" class="text-[9px] font-bold text-emerald-200/75 tabular-nums">آخر تحديث: --:--</div>
-                    </div>
-                    <span id="syncSpinIcon" class="text-xs transition-transform group-hover:rotate-180">🔄</span>
-                </button>
-
-                <!-- Slide Controls Cluster -->
-                <div class="flex items-center gap-1 bg-slate-950/60 theme-surface-soft p-1 rounded-xl border border-white/10">
-                    <button type="button" onclick="prevSlide()" title="السلايد السابق (→)" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-xs font-black transition cursor-pointer">▶</button>
-                    <button type="button" id="btnPausePin" onclick="toggleSlidePause()" title="تثبيت / إيقاف التبديل التلقائي (Space)" class="px-2.5 h-8 rounded-lg hover:bg-white/10 flex items-center gap-1 text-xs font-black transition cursor-pointer">
-                        <span id="pausePinIcon">⏸️</span>
-                        <span id="pausePinLabel" class="hidden md:inline">تثبيت</span>
-                    </button>
-                    <button type="button" onclick="nextSlide()" title="السلايد التالي (←)" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-xs font-black transition cursor-pointer">◀</button>
+                <!-- Invisible hover-only hotspot for Director Control Panel & Fullscreen (hidden on TV) -->
+                <div class="flex items-center gap-1 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 absolute -left-2 top-1/2 -translate-y-1/2 bg-slate-950/95 p-1 rounded-xl border border-amber-400/40 shadow-2xl z-30">
+                    <button type="button" onclick="prevSlide()" title="السابق" class="w-7 h-7 rounded-lg hover:bg-white/10 text-[11px] font-black text-white cursor-pointer">▶</button>
+                    <button type="button" id="btnPausePin" onclick="toggleSlidePause()" title="تثبيت (Space)" class="w-7 h-7 rounded-lg hover:bg-white/10 text-[11px] font-black text-white cursor-pointer"><span id="pausePinIcon">⏸️</span></button>
+                    <button type="button" onclick="nextSlide()" title="التالي" class="w-7 h-7 rounded-lg hover:bg-white/10 text-[11px] font-black text-white cursor-pointer">◀</button>
+                    <button type="button" onclick="toggleFullscreenMode()" title="ملء الشاشة (F)" class="w-7 h-7 rounded-lg hover:bg-white/10 text-xs font-black text-white cursor-pointer">⛶</button>
+                    <button type="button" onclick="openControlPanel('checklist')" title="لوحة التحكم (C)" class="w-7 h-7 rounded-lg gold-btn text-xs font-black cursor-pointer">⚙️</button>
                 </div>
-
-                <!-- Important Notice Quick Button -->
-                <button type="button" onclick="openControlPanel('notice')" id="btnQuickNotice" title="إضافة أو تعديل إشعار مهم" class="px-3 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-black flex items-center gap-1.5 transition cursor-pointer">
-                    <span>📢</span>
-                    <span class="hidden lg:inline">إشعار مهم</span>
-                </button>
-
-                <!-- Fullscreen Toggle -->
-                <button type="button" onclick="toggleFullscreenMode()" title="ملء الشاشة لشاشة العرض (F)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-sm font-black transition cursor-pointer">⛶</button>
-
-                <!-- Director Control Panel Trigger -->
-                <button type="button" onclick="openControlPanel('checklist')" title="لوحة تحكم العرض والـ Checklist (C)" class="gold-btn px-3.5 h-9 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg hover:brightness-110 transition cursor-pointer">
-                    <span>⚙️</span>
-                    <span class="hidden sm:inline">لوحة التحكم</span>
-                </button>
             </div>
-        </div>
-
-        <!-- Slide Transition Progress Bar -->
-        <div class="mt-1.5 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-            <div id="slideProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
         </div>
     </header>
 
@@ -311,12 +274,11 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span id="noticeBannerTitle" class="text-xs md:text-sm font-black">إشعار إداري هام</span>
-                        <span id="noticeBannerPinTag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-black/25 border border-white/20">📌 العرض مثبت</span>
+                        <span id="noticeBannerPinTag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-black/25 border border-white/20">📌 مثبت</span>
                     </div>
                     <p id="noticeBannerText" class="text-xs md:text-base font-extrabold leading-snug truncate md:whitespace-normal"></p>
                 </div>
             </div>
-            <button type="button" onclick="openControlPanel('notice')" class="shrink-0 px-3 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-black border border-white/15 cursor-pointer transition">تعديل / إخفاء</button>
         </div>
     </div>
 
@@ -337,15 +299,13 @@
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span>معهد الذهب الأسود للتدريب • رخصة رقم 19187335023495</span>
+                    <span>معهد الذهب الأسود العالي للتدريب • رخصة رقم 19187335023495</span>
                 </span>
-                <span class="hidden md:inline">•</span>
-                <span id="footerSlideCounter" class="font-mono font-black text-amber-300">شريحة 1 من 7</span>
-                <span id="footerTimerInfo" class="hidden sm:inline text-slate-400">• التبديل التلقائي كل 18 ثانية</span>
             </div>
             <div class="flex items-center gap-3">
                 <span id="footerDemoBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-black">وضع المعاينة التجريبي</span>
-                <span class="hidden lg:inline text-[10px] text-slate-500">اختصارات: [Space] تثبيت • [← / →] تنقل • [C] لوحة التحكم • [F] ملء الشاشة • [R] مزامنة</span>
+                <span id="footerTimerInfo" class="hidden"></span>
+                <span id="footerSlideCounter" class="font-mono font-black text-amber-300 tabular-nums">1 / 7</span>
             </div>
         </div>
     </footer>
@@ -589,11 +549,12 @@
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="text-xs font-bold text-slate-300">
-                            <div class="font-black text-white">المزامنة السحابية للإعدادات والبيانات</div>
-                            <div id="cpSyncDebugInfo" class="text-[11px] text-slate-400 mt-0.5">يتم الحفظ محلياً وفي السحابة (Supabase) لتتزامن شاشات العرض تلقائياً.</div>
+                        <div class="text-xs font-bold text-slate-300 space-y-1">
+                            <div class="font-black text-white">المزامنة السحابية وحالة الاتصال (مخفية عن شاشة العرض)</div>
+                            <div id="cpSyncDebugInfo" class="text-[11px] text-emerald-300 font-bold">يتم التحديث الصامت كل 60 ثانية تلقائياً.</div>
+                            <div class="text-[10.5px] text-slate-400">لفتح لوحة التحكم لاحقاً: اضغط حرف <b>C</b>، أو انقر مرتين على شعار المعهد، أو مرر الفأرة على أقصى الزاوية العلوية اليسرى.</div>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                             <button type="button" onclick="toggleDemoFallbackData()" id="btnToggleDemoData" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-black text-amber-300 cursor-pointer">🧪 تفعيل بيانات معاينة تجريبية</button>
                             <button type="button" onclick="triggerManualSync()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white cursor-pointer">🔄 مزامنة الآن</button>
                         </div>
@@ -1418,12 +1379,13 @@
         }
 
         function updateSyncHeaderUI() {
-            const dsEl = document.getElementById('headerDataSourceBadge');
-            const lastEl = document.getElementById('lastSyncTimeLabel');
+            const dsEl = document.getElementById('cpSyncDebugInfo');
             const demoBadge = document.getElementById('footerDemoBadge');
-            if (dsEl) dsEl.textContent = appState.dataSourceLabel;
-            if (lastEl && appState.lastSyncAt) {
-                lastEl.textContent = 'آخر تحديث: ' + appState.lastSyncAt.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (dsEl) {
+                const timeStr = appState.lastSyncAt
+                    ? appState.lastSyncAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    : '--:--:--';
+                dsEl.textContent = `${appState.dataSourceLabel} • آخر تحديث: ${timeStr}`;
             }
             if (demoBadge) demoBadge.classList.toggle('hidden', !appState.demoModeActive);
         }
@@ -2872,7 +2834,7 @@
             const durSec = getActiveSlideDurationSeconds(slide.id);
 
             if (headerSlideBadge) headerSlideBadge.textContent = `${slide.icon} ${slide.title}`;
-            if (counterEl) counterEl.textContent = `شريحة ${appState.currentSlideIdx + 1} من ${enabled.length}`;
+            if (counterEl) counterEl.textContent = `${appState.currentSlideIdx + 1} / ${enabled.length}`;
             if (timerInfoEl) {
                 timerInfoEl.textContent = isRotationLocked()
                     ? '• العرض مثبّت (التبديل متوقف)'
@@ -2927,14 +2889,12 @@
         function updatePauseUI() {
             const btn = document.getElementById('btnPausePin');
             const icon = document.getElementById('pausePinIcon');
-            const label = document.getElementById('pausePinLabel');
             const locked = isRotationLocked();
             if (icon) icon.textContent = locked ? '📌' : '⏸️';
-            if (label) label.textContent = locked ? 'مثبّت' : 'تثبيت';
             if (btn) {
                 btn.className = locked
-                    ? 'px-2.5 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center gap-1 text-xs font-black transition cursor-pointer'
-                    : 'px-2.5 h-8 rounded-lg hover:bg-white/10 flex items-center gap-1 text-xs font-black transition cursor-pointer';
+                    ? 'w-7 h-7 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black cursor-pointer'
+                    : 'w-7 h-7 rounded-lg hover:bg-white/10 text-[11px] font-black text-white cursor-pointer';
             }
         }
 
@@ -3258,6 +3218,8 @@
         }
 
         // ─── Clock, 1-Minute Sync Timer & Slide Ticker ────────────────────────
+        const AR_GREGORIAN_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
         function updateLiveClock() {
             const now = new Date();
             const timeEl = document.getElementById('liveClockTime');
@@ -3266,14 +3228,16 @@
             const { todayLabel } = getEffectiveDayInfo();
 
             if (timeEl) {
-                timeEl.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                timeEl.textContent = `${hh}:${mm}:${ss}`;
             }
             if (dateEl) {
-                try {
-                    dateEl.textContent = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
-                } catch (e) {
-                    dateEl.textContent = now.toISOString().slice(0, 10);
-                }
+                const dayNum = String(now.getDate()).padStart(2, '0');
+                const monthName = AR_GREGORIAN_MONTHS[now.getMonth()];
+                const yearNum = now.getFullYear();
+                dateEl.textContent = `${dayNum} ${monthName} ${yearNum}`;
             }
             if (dayEl) dayEl.textContent = todayLabel;
         }
@@ -3281,38 +3245,28 @@
         function startPresentationLoops() {
             updateLiveClock();
 
-            // 1-second loop: Clock, 60s sync countdown, & slide timer
+            // 1-second loop: Clock & silent 60s sync countdown
             setInterval(() => {
                 updateLiveClock();
 
-                // 60s Sync Countdown
                 if (!appState.isSyncing) {
                     appState.syncCountdown = Math.max(0, appState.syncCountdown - 1);
-                    const badge = document.getElementById('syncCountdownBadge');
-                    if (badge) badge.textContent = `${appState.syncCountdown}ث`;
                     if (appState.syncCountdown <= 0) {
                         syncAllData(false);
                     }
                 }
             }, 1000);
 
-            // 200ms smooth progress bar & slide rotation loop
+            // 200ms slide rotation loop (without progress bar)
             setInterval(() => {
-                const bar = document.getElementById('slideProgressBar');
                 if (isRotationLocked() || !document.getElementById('controlPanelModal')?.classList.contains('hidden')) {
-                    if (bar) bar.style.width = '100%';
                     return;
                 }
                 const enabled = getEnabledSlides();
-                if (enabled.length <= 1) {
-                    if (bar) bar.style.width = '100%';
-                    return;
-                }
+                if (enabled.length <= 1) return;
                 const currentSlide = enabled[appState.currentSlideIdx] || enabled[0];
                 const targetMs = getActiveSlideDurationSeconds(currentSlide.id) * 1000;
                 appState.slideElapsedMs += 200;
-                const pct = Math.min(100, (appState.slideElapsedMs / targetMs) * 100);
-                if (bar) bar.style.width = `${pct}%`;
 
                 if (appState.slideElapsedMs >= targetMs) {
                     appState.slideElapsedMs = 0;
