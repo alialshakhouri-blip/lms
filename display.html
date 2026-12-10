@@ -2840,8 +2840,35 @@
             `;
         }
 
+        function getDisplayRiyadhTodayIso() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            } catch (e) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function isDisplayCourseArchivedOrEnded(c) {
+            if (!c) return true;
+            if (c.unarchivedManually === true && c.archived === false) return false;
+            if (c.archived === true) return true;
+            const st = String(c.courseStatus || '').trim();
+            if (st === 'منتهية' || st === 'مؤرشفة') return true;
+            const rawEnd = String(c.endDate || '').trim().replace(/\//g, '-');
+            if (/^\d{4}-\d{2}-\d{2}$/.test(rawEnd) && rawEnd < getDisplayRiyadhTodayIso()) return true;
+            return false;
+        }
+
+        function getActiveDisplayAccreditedCourses() {
+            const all = Array.isArray(appState.accreditedCourses) ? appState.accreditedCourses : [];
+            return all.filter(c => !isDisplayCourseArchivedOrEnded(c));
+        }
+
         function renderSlideAccreditedCourses(container) {
-            const savedCourses = Array.isArray(appState.accreditedCourses) ? appState.accreditedCourses : [];
+            const allCourses = Array.isArray(appState.accreditedCourses) ? appState.accreditedCourses : [];
+            const activeCourses = getActiveDisplayAccreditedCourses();
+            const archivedCount = Math.max(0, allCourses.length - activeCourses.length);
+            const savedCourses = activeCourses;
             const totalEnrolled = savedCourses.reduce((sum, c) => sum + (Array.isArray(c.trainees) ? c.trainees.length : 0), 0);
             const pageSize = 9;
             const totalPages = Math.max(1, Math.ceil(savedCourses.length / pageSize));
@@ -2856,7 +2883,7 @@
                                 <span>🎓</span>
                                 <span>الدورات المعتمدة والبرامج التدريبية (TVTC)</span>
                             </h2>
-                            <p class="text-[11px] font-bold text-slate-400 theme-text-muted">استعراض الدورات المعتمدة المسجلة في النظام والبرامج الرسمية المعتمدة من المؤسسة العامة للتدريب التقني والمهني</p>
+                            <p class="text-[11px] font-bold text-slate-400 theme-text-muted">استعراض الدورات المعتمدة السارية حالياً في النظام والبرامج الرسمية المعتمدة من المؤسسة العامة للتدريب التقني والمهني</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
                             ${totalPages > 1 ? `
@@ -2866,7 +2893,8 @@
                                     <button type="button" onclick="changeCoursesPage(1)" class="px-2 py-0.5 rounded-lg hover:bg-white/10 text-xs font-black cursor-pointer">◀</button>
                                 </div>
                             ` : ''}
-                            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">دورات محفوظة: ${savedCourses.length}</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">دورات سارية: ${savedCourses.length}</span>
+                            ${archivedCount > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-slate-500/20 border border-slate-400/30 text-slate-300 text-xs font-black">🗄️ مؤرشفة: ${archivedCount}</span>` : ''}
                             <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-black">برامج TVTC: ${OFFICIAL_TVTC_PROGRAMS.length}</span>
                             ${totalEnrolled > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-black">المتدربون بالدورات: ${totalEnrolled}</span>` : ''}
                         </div>
@@ -3064,7 +3092,7 @@
         };
 
         window.changeCoursesPage = function(delta) {
-            const total = Math.max(1, Math.ceil((appState.accreditedCourses || []).length / 9));
+            const total = Math.max(1, Math.ceil(getActiveDisplayAccreditedCourses().length / 9));
             appState.coursesPage = ((appState.coursesPage || 0) + delta + total) % total;
             renderCurrentSlide();
         };
