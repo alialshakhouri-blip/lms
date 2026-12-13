@@ -585,19 +585,19 @@
             },
             {
                 name: 'يوسف جمال', course: 'انجليزية', room: 'القاعة 4', capacity: 19,
-                rows: [['HYUNDAI 101', 'Samsung 107', 'AIC 102 + AIC La', 'Sinopec 110', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 111', 'SINOPEC 102', 'Samsung 108']]
+                rows: [['HYUNDAI 101 + Sinopec 214', 'Samsung 107 + Sinopec 216', 'AIC 102 + AIC La', 'Sinopec 110', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 111 + Sinopec 213', 'SINOPEC 102 + Sinopec 215', 'Samsung 108']]
             },
             {
                 name: 'علي عبدالسلام', course: 'انجليزية', room: 'القاعة 3', capacity: 13,
-                rows: [['Sinopec 105', 'HYUNDAI 102', 'Sinopec 205 + Sinopec 208', 'Samsung 105', 'Samsung 103', 'Sinopec 112', 'تصحيح ومراجعة المقررات والمنهج', 'Shinbo102']]
+                rows: [['Sinopec 105', 'HYUNDAI 102', 'Sinopec 205 + Sinopec 208', 'Samsung 105 + Sinopec 212', 'Samsung 103', 'Sinopec 112', 'تصحيح ومراجعة المقررات والمنهج', 'Shinbo102']]
             },
             {
                 name: 'عصام سعيد', course: 'الكهرباء', room: 'القاعة 6', capacity: 13,
-                rows: [['Samsung 110', 'SINOPEC 113', 'Samsung 105 + Samsung 111', 'HYUNDAI 105 + HYUNDAI (LA)', 'Samsung 109 + Sinopec 207', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 106', 'Sinopec 201']]
+                rows: [['Samsung 110 + Sinopec 216', 'SINOPEC 113', 'Samsung 105 + Samsung 111 + Sinopec 212', 'HYUNDAI 105 + HYUNDAI (LA)', 'Samsung 109 + Sinopec 207', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 106 + Sinopec 213', 'Sinopec 201']]
             },
             {
                 name: 'رضا مطيلق', course: 'اللحام', room: 'القاعة 9', capacity: 13,
-                rows: [['Samsung 104', 'Samsung 110', 'Eleco 101 + Eleco 102', 'Samsung 109 + (LA) shinbo', 'HYUNDAI (LA) + (LA) Sinopec 100', '(LA) Amana + Samsung 103', 'Samsung 106 + Shinbo102', 'تصحيح ومراجعة المقررات والمنهج']]
+                rows: [['Samsung 104', 'Samsung 110 + Sinopec 214', 'Eleco 101 + Eleco 102', 'Samsung 109 + (LA) shinbo', 'HYUNDAI (LA) + (LA) Sinopec 100', '(LA) Amana + Samsung 103', 'Samsung 106 + Shinbo102', 'تصحيح ومراجعة المقررات والمنهج']]
             },
             {
                 name: 'سيد احمد', course: 'الميكانيكية', room: 'القاعة 7', capacity: 15,
@@ -605,7 +605,7 @@
             },
             {
                 name: 'فاضل الماجد', course: 'السلامة والصحة', room: 'القاعة 5', capacity: 14,
-                rows: [['Samsung 107', 'Sinopec 105', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 205 + Sinopec 208 + (LA) SINOPEC 200', 'HYUNDAI 103 + HYUNDAI 104', 'Sinopec 209 + Sinopec 211', 'Sinopec 107 + Sinopec 210', 'Shinbo 103']]
+                rows: [['Samsung 107', 'Sinopec 105', 'تصحيح ومراجعة المقررات والمنهج', 'Sinopec 205 + Sinopec 208 + (LA) SINOPEC 200', 'HYUNDAI 103 + HYUNDAI 104', 'Sinopec 209 + Sinopec 211', 'Sinopec 107 + Sinopec 210', 'Shinbo 103 + Sinopec 215']]
             },
             {
                 name: 'ناجي محمد', course: 'إنشاءات', room: 'القاعة 10', capacity: 13,
@@ -1295,7 +1295,7 @@
                 if (la) mergeIntoArchiveMap(la, appState.trainees);
 
                 const ls = JSON.parse(localStorage.getItem('sys_schedule_v9') || '[]');
-                if (Array.isArray(ls) && ls.length > 0) appState.scheduleData = ls;
+                if (Array.isArray(ls) && ls.length > 0 && /sinopec\s*216/i.test(JSON.stringify(ls))) appState.scheduleData = ls;
 
                 const lw = JSON.parse(localStorage.getItem('sys_week_dates') || '[]');
                 if (Array.isArray(lw) && lw.length === 5) appState.weekDates = lw;
