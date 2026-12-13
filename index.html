@@ -30504,18 +30504,24 @@ function openReportFromProfile() {
     // دالة محورية للكشف عن العناصر الوهمية السابقة (Dummy Data) التي تم توريثها من القوالب القديمة
     function isLegacyDummyLmsItem(item) {
         if (!item) return false;
-        if (item.isCuratedBGTI === true) return false;
+        if (item.isCuratedBGTI === true || item.isTrainerAuthored === true || item.isAiGenerated === true) return false;
         const id = String(item.id || '').trim();
         const title = String(item.title || item.name || '').trim();
         const desc = String(item.description || item.desc || item.notes || item.text || '').trim();
         const combined = (title + ' ' + desc).toLowerCase();
 
-        // 1. فحص معرّفات القوالب السابقة الصلبة
-        if (/^[vqad]-w\d+-\d+$/i.test(id) || /^[qa]q-\d+$/i.test(id) || /^v-w1-[12]$/.test(id) || /^d-w1-[12]$/.test(id)) {
+        // 1. فحص معرّفات القوالب السابقة والاختبارات التجريبية غير المعتمدة
+        if (/^[vqad]-w\d+-/i.test(id) || /^[qa]q-\d+$/i.test(id) || /^v-w1-[12]$/.test(id) || /^d-w1-[12]$/.test(id)) {
+            return true;
+        }
+        if (/^[vqad]-(?:sayed|el|qassim|aseel|naji|imam|fadel|ali|sharaf|yousef|reda)-/i.test(id)) {
+            return true;
+        }
+        if (/^(?:v|d|q|a|ai)-179[0-3]\d+$/i.test(id)) {
             return true;
         }
 
-        // 2. الكشف عن العناوين والقوالب الوهمية السابقة بالكامل
+        // 2. الكشف عن العناوين والقوالب الوهمية والعناصر غير المرتبطة بالمناهج المعتمدة
         const DUMMY_PHRASES = [
             "السكرتارية التنفيذية", "مهام وأخلاقيات السكرتارية", "إدارة المكاتب الحديثة",
             "رسم دائرة كهربائية", "قانون أوم", "ستار دلتا", "توالي وتوازي", "المقاومة المكافئة",
@@ -30532,6 +30538,8 @@ function openReportFromProfile() {
             "مفاهيم الاحترام والسلوك الأخلاقي", "مبادئ الإنجليزية الصناعية والمفردات الهندسية الأساسية",
             "مبادئ الإنجليزية الصناعية", "سلوكيات عملية تعكس الاحترام", "تعكس الاحترام، النزاهة، التعاطف",
             "Respect (احترام)", "Integrity (نزاهة)", "Empathy (تعاطف)", "Responsibility (مسؤولية)",
+            "كيف اقص شجرة", "السيد الموقر", "السيد الهاشمي", "فصل الصداقة",
+            "شرح وتطبيق عملي:", "المذكرة التدريبية المعتمدة", "المحتوى المرئي:", "المذاكرة الأكاديمية:"
         ];
 
         for (let i = 0; i < DUMMY_PHRASES.length; i++) {
@@ -30706,7 +30714,7 @@ function openReportFromProfile() {
 
     // تهيئة وترتيب مقررات النظام التعليمي الشاملة لجميع المدربين الـ 11 وفق الخطط المعتمدة
 
-    const LMS_STORAGE_VERSION = 'v9_bgti_curated_ordered_2026_12_13';
+    const LMS_STORAGE_VERSION = 'v10_bgti_curated_ordered_2026_12_13';
 
     const isLmsCuratedVersion = (localStorage.getItem('sys_lms_version_flag') === LMS_STORAGE_VERSION);
 
